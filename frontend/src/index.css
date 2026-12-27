@@ -1,0 +1,227 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Lobster+Two:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+/* Custom Number Font (Lobster Two) applied only to digits and currency symbols */
+@font-face {
+  font-family: 'BrandNumberFont';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/lobstertwo/v22/BngMUXZGTXPUvIoyV6yN5-fN5qU.woff2) format('woff2');
+  unicode-range: U+0030-0039, U+20B9, U+0024, U+00A3, U+20AC, U+0025;
+}
+@font-face {
+  font-family: 'BrandNumberFont';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/lobstertwo/v22/BngRUXZGTXPUvIoyV6yN5-92w7CGwR0.woff2) format('woff2');
+  unicode-range: U+0030-0039, U+20B9, U+0024, U+00A3, U+20AC, U+0025;
+}
+
+@import "tailwindcss";
+
+@theme {
+  --color-brand-dark: #3E2723;     /* Deep Mahogany */
+  --color-brand-medium: #5D4037;   /* Walnut */
+  --color-brand-light: #D7CCC8;    /* Ash Wood */
+  --color-brand-beige: #FDF9F1;    /* Light Birch */
+  --color-brand-green: #33691E;    /* Leaf Green */
+  --font-serif: 'BrandNumberFont', 'Playfair Display', Georgia, serif;
+  --font-sans: 'BrandNumberFont', 'Playfair Display', Georgia, serif;
+
+  /* Fluid Typography Scaling */
+  --text-xs: clamp(0.75rem, 0.8vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.9vw, 1rem);
+  --text-base: clamp(16px, 1vw, 20px);
+  --text-lg: clamp(1.125rem, 1.2vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.5vw, 1.5rem);
+  --text-2xl: clamp(1.5rem, 2vw, 2rem);
+  --text-3xl: clamp(24px, 2.5vw, 32px);
+  --text-4xl: clamp(36px, 2.8vw, 48px);
+  --text-5xl: clamp(48px, 4vw, 64px);
+
+  /* Fluid Spacing */
+  --spacing-4: clamp(10px, 1vw, 16px);
+  --spacing-8: clamp(16px, 2vw, 32px);
+  --spacing-10: clamp(20px, 2vw, 40px);
+  --spacing-20: clamp(40px, 4vw, 80px);
+}
+
+@layer base {
+  p, span {
+    font-size: clamp(16px, 1vw, 20px);
+  }
+}
+
+@layer utilities {
+  .container {
+    width: 90%;
+    max-width: 1440px;
+    margin: auto;
+  }
+  
+  .fluid-btn {
+    font-size: clamp(15px, 0.95vw, 18px);
+    padding: clamp(12px, 1vw, 18px) clamp(22px, 2vw, 40px);
+  }
+
+  .fluid-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+
+  .fluid-logo {
+    width: clamp(160px, 16vw, 250px);
+  }
+
+  .fluid-image {
+    width: clamp(260px, 28vw, 500px);
+    height: auto;
+    object-fit: cover;
+  }
+}
+
+body {
+  background-color: #FDF9F1;
+  color: var(--color-brand-dark);
+  font-family: 'BrandNumberFont', 'Playfair Display', Georgia, serif;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-btn, .admin-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  height: 40px;
+  background-color: #70482B;
+  color: #ffffff;
+  border: none;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 6px -1px rgba(112, 72, 43, 0.1), 0 2px 4px -1px rgba(112, 72, 43, 0.06);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.admin-btn:hover, .admin-export-btn:hover {
+  background-color: #5A3922;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 15px -3px rgba(112, 72, 43, 0.2), 0 4px 6px -2px rgba(112, 72, 43, 0.1);
+}
+
+.admin-btn:focus-visible, .admin-export-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 3px;
+}
+
+.admin-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  height: 40px;
+  background-color: #ffffff;
+  color: #3E2723;
+  border: 1px solid #E6DFD4;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.admin-cancel-btn {
+  @apply px-8 py-3 border border-red-200 rounded-full text-[15px] font-bold text-red-600 bg-white hover:bg-red-50 transition-colors shadow-sm uppercase tracking-wide;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.admin-secondary-btn:hover {
+  background-color: #F8F4EC;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+}
+
+.admin-secondary-btn:focus-visible {
+  outline: 2px solid rgba(139, 94, 60, 0.5);
+  outline-offset: 3px;
+}
+
+/* Custom scrollbar for a premium feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F9F9F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #E6DFD4;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D4C9B8;
+}
+
+/* Review Marquee Animation */
+@keyframes slide-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(-50% - 0.75rem)); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: slide-left 30s linear infinite;
+  gap: 1.5rem; /* 24px */
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.hexagon-badge {
+  width: 48px;
+  height: 56px;
+  background-color: #597825;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.1;
+  z-index: 10;
+}
+
+.hexagon-badge::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  border: 1px dashed rgba(255, 255, 255, 0.6);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  z-index: -1;
+}
