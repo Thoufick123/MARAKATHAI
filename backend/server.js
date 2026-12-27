@@ -105,7 +105,14 @@ mongoose.connection.once('open', async () => {
 const app = express();
 
 // Security and Optimization Middlewares
-app.use(helmet());
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+            "img-src": ["'self'", "data:", "blob:", "https:"],
+        },
+    },
+}));
 app.use(helmet.crossOriginResourcePolicy({ policy: "cross-origin" })); // Allow loading assets across origins
 app.use(compression()); // GZIP compress responses
 // Standard Middleware
