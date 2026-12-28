@@ -41,8 +41,14 @@ const createPaymentSession = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
-    // Build the return URL â€” app reads ?view=cashfree-callback on load
-    const frontendUrl = req.headers.origin || process.env.FRONTEND_URL;
+    // Build the return URL — app reads /cashfree-callback on load.
+    // Cashfree production requires an HTTPS return_url on the whitelisted domain.
+    const cashfreeEnv = (process.env.CASHFREE_ENV || process.env.CASHFREE_ENVIRONMENT || 'sandbox').toLowerCase();
+    const requestOrigin = req.headers.origin;
+    const frontendUrl =
+      cashfreeEnv === 'production' && (!requestOrigin || !requestOrigin.startsWith('https://'))
+        ? process.env.FRONTEND_URL
+        : (requestOrigin || process.env.FRONTEND_URL);
     const returnUrl = `${frontendUrl}/cashfree-callback?app_order_id=${order._id}&order_id={order_id}&cf_id={cf_order_id}`;
 
     const gatewayAmount = order.paymentMethod === 'COD'
@@ -79,7 +85,7 @@ const createPaymentSession = async (req, res) => {
       cfOrderId: cfOrder.order_id || `cf_${order._id}`,
       cfNumericOrderId: cfOrder.cf_order_id,
       paymentSessionId: cfOrder.payment_session_id,
-      environment: process.env.CASHFREE_ENV || 'sandbox',
+      environment: cashfreeEnv,
     });
   } catch (error) {
     console.error('[Cashfree] Create session error:', {

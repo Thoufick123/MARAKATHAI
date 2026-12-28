@@ -395,8 +395,11 @@ export default function CompleteOrderPage({ onNavigate, user, onAuthSuccess, onA
         localStorage.setItem('cf_pending_order_id', order._id);
         localStorage.setItem('cf_pending_cf_order_id', session.cfOrderId || `cf_${order._id}`);
 
-        // Launch Cashfree checkout (opens payment page)
-        const cashfree = window.Cashfree({ mode: 'sandbox' });
+        // Launch Cashfree checkout using the backend-configured environment
+        const cashfreeMode = (session.environment || 'sandbox').toLowerCase() === 'production'
+          ? 'production'
+          : 'sandbox';
+        const cashfree = window.Cashfree({ mode: cashfreeMode });
         cashfree.checkout({
           paymentSessionId: session.paymentSessionId,
           redirectTarget: '_self', // Redirect in same tab
