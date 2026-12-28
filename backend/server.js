@@ -110,6 +110,10 @@ app.use(helmet({
         directives: {
             ...helmet.contentSecurityPolicy.getDefaultDirectives(),
             "img-src": ["'self'", "data:", "blob:", "https:"],
+            "script-src": ["'self'", "https://sdk.cashfree.com", "https://*.cashfree.com"],
+            "connect-src": ["'self'", "https://api.cashfree.com", "https://sandbox.cashfree.com", "https://*.cashfree.com", "https://marakathai.com", "https://www.marakathai.com"],
+            "frame-src": ["'self'", "https://sdk.cashfree.com", "https://*.cashfree.com", "https://maps.google.com", "https://www.google.com"],
+            "form-action": ["'self'", "https://api.cashfree.com", "https://sandbox.cashfree.com", "https://*.cashfree.com"],
         },
     },
 }));
