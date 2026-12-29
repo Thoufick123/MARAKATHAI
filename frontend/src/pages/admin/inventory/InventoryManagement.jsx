@@ -431,7 +431,12 @@ export default function InventoryManagement({ canEdit = true, canDelete = true }
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Discount Price</p>
                     <p className="text-base font-medium text-emerald-700">
-                      {viewProduct?.discountPrice > 0 ? `₹${viewProduct.discountPrice}` : '-'}
+                      {(() => {
+                        const productVariants = getProductVariants(viewProduct);
+                        const primaryVariant = productVariants.find(v => v.isPrimary) || productVariants[0];
+                        const discount = Number(viewProduct?.discountPrice || primaryVariant?.discountPrice || 0);
+                        return discount > 0 ? `₹${discount}` : '-';
+                      })()}
                     </p>
                   </div>
                   <div>
