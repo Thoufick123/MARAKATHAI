@@ -1,12 +1,14 @@
 import { ActiveBadge, RequestBadge, OrderBadge, TypeBadge } from '../../../components/admin/CommonComponents';
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
-import { Plus, Trash2, Settings, X, PlusCircle, Trash, RefreshCw, Edit } from 'lucide-react';
+import { Plus, Trash2, Settings, X, PlusCircle, Trash, RefreshCw, Edit, Eye } from 'lucide-react';
+import ViewRecordModal from '../../../components/admin/ViewRecordModal';
 import { customizeService } from '../../../api/customizeService';
 import ConfirmDialog from '../../../components/admin/ConfirmDialog';
 
 export default function CustomizeFieldManager({ canCreate = true, canEdit = true, canDelete = true }) {
   const [deleteId, setDeleteId] = useState(null);
+  const [viewField, setViewField] = useState(null);
   const [fields, setFields] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -290,6 +292,9 @@ export default function CustomizeFieldManager({ canCreate = true, canEdit = true
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
                     <div className="flex items-center justify-center gap-3">
+                      <button type="button" onClick={() => setViewField(field)} className="text-emerald-600 hover:text-emerald-700 transition-colors" title="View Field">
+                        <Eye size={16} />
+                      </button>
                       {canEdit && (
                         <button onClick={() => openEditModal(field)} className="text-blue-600 hover:text-blue-700 transition-colors" title="Edit Field">
                           <Edit size={16} />
@@ -561,8 +566,19 @@ export default function CustomizeFieldManager({ canCreate = true, canEdit = true
         title="Delete Item"
         message="This action cannot be undone. Are you sure?"
       />
-      
-
+      <ViewRecordModal
+        isOpen={!!viewField}
+        onClose={() => setViewField(null)}
+        title="Customize Field Details"
+        fields={viewField ? [
+          { label: 'Label', value: viewField.label },
+          { label: 'Type', value: viewField.type },
+          { label: 'Placeholder', value: viewField.placeholder },
+          { label: 'Required', value: !!viewField.required },
+          { label: 'Options', value: viewField.options || [] },
+          { label: 'Active', value: viewField.isActive !== false },
+        ] : []}
+      />
 </div>
   );
 }

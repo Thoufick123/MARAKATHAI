@@ -1,6 +1,6 @@
 import { ActiveBadge, RequestBadge, OrderBadge } from '../../../components/admin/CommonComponents';
 import React, { useState, useEffect } from 'react';
-import { Download, Search, ChevronDown, ChevronLeft, ChevronRight, Eye, X, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Download, Search, ChevronDown, ChevronLeft, ChevronRight, Eye, X, CheckCircle2, RefreshCw, Trash2 } from 'lucide-react';
 import Pagination from '../../../components/common/Pagination';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import toast from 'react-hot-toast';
@@ -576,9 +576,28 @@ export default function RefundManagementPage({ canEdit = true, canDelete = true 
                     </td>
                     <td className="text-[16px] px-4 py-4 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center gap-2">
-                        <button onClick={() => openViewModal(refund)} className="p-1.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors">
+                        <button onClick={() => openViewModal(refund)} className="p-1.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors" title="View">
                           <Eye size={16} />
                         </button>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              if (!window.confirm('Delete this refund record? This cannot be undone.')) return;
+                              try {
+                                await adminService.deleteRefund(refund._id);
+                                toast.success('Refund record deleted');
+                                fetchRefunds();
+                              } catch (err) {
+                                toast.error(err.message || 'Failed to delete refund');
+                              }
+                            }}
+                            className="p-1.5 text-red-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Delete"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const passport = require('passport');
-const { registerUser, loginUser, refreshToken, forgotPassword, verifyResetToken, resetPassword, getProfile, updateProfile, getCustomers, getCustomerOrders, oauthSuccessCallback } = require('../controllers/authController');
+const { registerUser, loginUser, refreshToken, forgotPassword, verifyResetToken, resetPassword, getProfile, updateProfile, getCustomers, getCustomerOrders, updateCustomer, deleteCustomer, oauthSuccessCallback } = require('../controllers/authController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 const { authLimiter, authSpeedLimiter } = require('../middleware/rateLimiter');
 const { validate, registerSchema, loginSchema } = require('../middleware/validationMiddleware');
@@ -52,6 +52,9 @@ router.get('/staff', protect, authorize('staff', 'admin'), (req, res) => {
 
 // Admin: Customer Management
 router.route('/customers').get(protect, authorize('admin', 'manager', 'staff'), getCustomers);
+router.route('/customers/:id')
+    .put(protect, authorize('admin', 'manager', 'staff'), updateCustomer)
+    .delete(protect, authorize('admin', 'manager'), deleteCustomer);
 router.route('/customers/:id/orders').get(protect, authorize('admin', 'manager', 'staff'), getCustomerOrders);
 
 module.exports = router;

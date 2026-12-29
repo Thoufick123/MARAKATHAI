@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ActiveBadge, RequestBadge, OrderBadge } from '../../components/admin/CommonComponents';
-import { Plus, Eye, X, Filter, FileText, PackageX, User, Building, MapPin, Mail, Phone, Calendar, Download, Search, Clock, RefreshCw, Check, ChevronLeft, ChevronRight, Package } from 'lucide-react';
+import { Plus, Eye, X, Filter, FileText, PackageX, User, Building, MapPin, Mail, Phone, Calendar, Download, Search, Clock, RefreshCw, Check, ChevronLeft, ChevronRight, Package, Trash2 } from 'lucide-react';
 import Pagination from '../../components/common/Pagination';
 import toast from 'react-hot-toast';
 import { bulkOrderService } from '../../api/bulkOrderService';
 
-export default function BulkOrdersAdminPage({ canEdit = true }) {
+export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -345,6 +345,24 @@ export default function BulkOrdersAdminPage({ canEdit = true }) {
                               <X className="stroke-[3]" size={16} />
                             </button>
                           </>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={async () => {
+                              if (!window.confirm('Delete this bulk order? This cannot be undone.')) return;
+                              try {
+                                await bulkOrderService.deleteBulkOrder(order._id);
+                                toast.success('Bulk order deleted');
+                                fetchOrders();
+                              } catch (err) {
+                                toast.error(err.message || 'Failed to delete bulk order');
+                              }
+                            }}
+                            className="text-red-500 hover:text-red-700 transition-colors flex items-center justify-center"
+                            title="Delete"
+                          >
+                            <Trash2 size={16} />
+                          </button>
                         )}
                       </div>
                     </td>

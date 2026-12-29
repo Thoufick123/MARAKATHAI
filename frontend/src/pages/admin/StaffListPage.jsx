@@ -4,12 +4,14 @@ import { authService } from '../../api/authService';
 import { Avatar, StatusBadge } from '../../components/admin/CommonComponents';
 import Pagination from '../../components/common/Pagination';
 import { roleAPI } from '../../api/roleService';
-import { Download, RefreshCw, Plus, Trash2, SquarePen, ShieldCheck } from 'lucide-react';
+import { Download, RefreshCw, Plus, Trash2, SquarePen, ShieldCheck, Eye } from 'lucide-react';
+import ViewRecordModal from '../../components/admin/ViewRecordModal';
 import { downloadExcelFile } from '../../utils/exportUtils';
 
 export default function StaffListPage({ onAddStaff, onEditStaff, onRoleAssign, canCreate = true, canEdit = true, canDelete = true }) {
   const [staffList, setStaffList] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [viewMember, setViewMember] = useState(null);
 
   const toggleSelectAll = (checked) => {
     setSelectedIds(checked ? staffList.map(item => item._id) : []);
@@ -255,6 +257,9 @@ export default function StaffListPage({ onAddStaff, onEditStaff, onRoleAssign, c
                     <td className="px-6 py-4 text-[16px] font-semibold text-[#8B5E3C] whitespace-nowrap text-center">{new Date(member.createdAt).toLocaleDateString('en-IN')}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
                       <div className="flex items-center justify-center gap-2">
+                        <button type="button" onClick={() => setViewMember(member)} className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors" title="View">
+                          <Eye size={16} />
+                        </button>
                         {canEdit && (
                           <button onClick={() => onEditStaff(member)} className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors" title="Edit">
                             <SquarePen size={16} />
@@ -305,6 +310,19 @@ export default function StaffListPage({ onAddStaff, onEditStaff, onRoleAssign, c
           </div>
         </div>
       )}
+      <ViewRecordModal
+        isOpen={!!viewMember}
+        onClose={() => setViewMember(null)}
+        title="Staff Member Details"
+        fields={viewMember ? [
+          { label: 'Full Name', value: viewMember.fullName || viewMember.name },
+          { label: 'Email', value: viewMember.email },
+          { label: 'Phone', value: viewMember.phone },
+          { label: 'Role', value: viewMember.role },
+          { label: 'Status', value: viewMember.isActive !== false },
+          { label: 'Created At', value: viewMember.createdAt ? new Date(viewMember.createdAt).toLocaleString('en-IN') : '' },
+        ] : []}
+      />
     </div>
   );
 }

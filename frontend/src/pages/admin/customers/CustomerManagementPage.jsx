@@ -7,7 +7,7 @@ import Pagination from '../../../components/common/Pagination';
 import {
   Users, ShoppingBag, TrendingUp, IndianRupee, Search, Download,
   ChevronDown, ChevronUp, Eye, Package, RefreshCw, Calendar, Phone, Mail,
-  ArrowUpDown, ArrowLeft, Star
+  ArrowUpDown, ArrowLeft, Star, Pencil, Trash2, X
 } from 'lucide-react';
 import { BsBagHeart } from "react-icons/bs";
 
@@ -228,6 +228,9 @@ export default function CustomerManagementPage({ canEdit = true, canDelete = tru
   const [sortKey, setSortKey] = useState('totalSpend');
   const [sortDir, setSortDir] = useState('desc');
   const [detailCustomer, setDetail] = useState(null); // null = list view
+  const [editingCustomer, setEditingCustomer] = useState(null);
+  const [editForm, setEditForm] = useState({ name: '', email: '', phone: '' });
+  const [savingEdit, setSavingEdit] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const limit = 10;
   const navigate = useNavigate();
@@ -438,9 +441,9 @@ export default function CustomerManagementPage({ canEdit = true, canDelete = tru
                       <td className="px-6 py-4 text-center whitespace-nowrap text-[16px]">
                         <span className="text-[16px] font-semibold text-[#9A6031]">{fmt(c.totalSpend)}</span>
                       </td>
-                      {/* View Button */}
+                      {/* Actions */}
                       <td className="px-6 py-4 text-center whitespace-nowrap text-[16px]">
-                        <div className="flex items-center justify-center">
+                        <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => navigate(`/admin/customers/details/${c._id}`)}
                             className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 transition-colors"
@@ -448,6 +451,36 @@ export default function CustomerManagementPage({ canEdit = true, canDelete = tru
                           >
                             <Eye size={16} />
                           </button>
+                          {canEdit && (
+                            <button
+                              onClick={() => {
+                                setEditingCustomer(c);
+                                setEditForm({ name: c.name || '', email: c.email || '', phone: c.phone || '' });
+                              }}
+                              className="p-1.5 rounded-lg text-[#8B5E3C] hover:bg-[#F8F4EC] transition-colors"
+                              title="Edit Customer"
+                            >
+                              <Pencil size={16} />
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              onClick={async () => {
+                                if (!window.confirm(`Delete customer "${c.name}"? This cannot be undone.`)) return;
+                                try {
+                                  await adminService.deleteCustomer(c._id);
+                                  toast.success('Customer deleted');
+                                  load();
+                                } catch (err) {
+                                  toast.error(err.message || 'Failed to delete customer');
+                                }
+                              }}
+                              className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                              title="Delete Customer"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -468,6 +501,83 @@ export default function CustomerManagementPage({ canEdit = true, canDelete = tru
         </div>
 
       </div>
+
+      {/* Edit Customer Modal */}
+      {editingCustomer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E6DFD4] pb-3">
+              <h3 className="text-lg font-serif font-bold text-[#141225]">Edit Customer</h3>
+              <button onClick={() => setEditingCustomer(null)} className="text-gray-400 hover:text-gray-600">
+                <X size={18} />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSavingEdit(true);
+                try {
+                  await adminService.updateCustomer(editingCustomer._id, editForm);
+                  toast.success('Customer updated');
+                  setEditingCustomer(null);
+                  load();
+                } catch (err) {
+                  toast.error(err.message || 'Failed to update customer');
+                } finally {
+                  setSavingEdit(false);
+                }
+              }}
+              className="space-y-4"
+            >
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#6D625C] mb-1">Name</label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.name}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, name: e.target.value }))}
+                  className="w-full border border-[#E6DFD4] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#6D625C] mb-1">Email</label>
+                <input
+                  type="email"
+                  required
+                  value={editForm.email}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, email: e.target.value }))}
+                  className="w-full border border-[#E6DFD4] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#6D625C] mb-1">Phone</label>
+                <input
+                  type="text"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm(prev => ({ ...prev, phone: e.target.value }))}
+                  className="w-full border border-[#E6DFD4] rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingCustomer(null)}
+                  className="px-4 py-2 text-xs font-bold border border-[#E6DFD4] rounded-full text-[#6D625C] hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="px-5 py-2 text-xs font-bold bg-[#8B5E3C] text-white rounded-full hover:bg-[#7a5234] disabled:opacity-60"
+                >
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

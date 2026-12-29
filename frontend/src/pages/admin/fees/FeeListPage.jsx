@@ -1,6 +1,7 @@
 import { ActiveBadge, RequestBadge, OrderBadge } from '../../../components/admin/CommonComponents';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Edit3, Trash2, Download, Plus, RefreshCw, Package , SquarePen } from 'lucide-react';
+import { Edit3, Trash2, Download, Plus, RefreshCw, Package, SquarePen, Eye } from 'lucide-react';
+import ViewRecordModal from '../../../components/admin/ViewRecordModal';
 import { feeAPI } from '../../../api/feeService';
 import { systemSettingService } from '../../../api/systemSettingService';
 import toast from 'react-hot-toast';
@@ -9,6 +10,7 @@ import { downloadExcelFile } from '../../../utils/exportUtils';
 import ProductFeeRulesPage from './ProductFeeRulesPage';
 
 export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, canEdit = true, canDelete = true, isAdmin = false }) {
+  const [viewFee, setViewFee] = useState(null);
   const [fees, setFees] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -378,6 +380,14 @@ export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, c
                     </td>
                     <td className="text-[16px] py-4 px-4 text-center whitespace-nowrap">
                       <div className="flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setViewFee(fee)}
+                          className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                          title="View"
+                        >
+                          <Eye size={16} />
+                        </button>
                         {canEdit && (
                           <button
                             onClick={() => onEditFee(fee)}
@@ -416,6 +426,20 @@ export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, c
           </div>
         )}
       </div>
+      <ViewRecordModal
+        isOpen={!!viewFee}
+        onClose={() => setViewFee(null)}
+        title="Fee Rule Details"
+        fields={viewFee ? [
+          { label: 'Fee Name', value: viewFee.feeName },
+          { label: 'Category', value: viewFee.feeCategory?.name },
+          { label: 'Type', value: viewFee.feeType },
+          { label: 'Amount / Value', value: viewFee.feeValue },
+          { label: 'Payment Method', value: viewFee.paymentMethod?.name || 'All' },
+          { label: 'States', value: viewFee.applicationState },
+          { label: 'Active', value: viewFee.active !== false },
+        ] : []}
+      />
     </div>
   );
 }

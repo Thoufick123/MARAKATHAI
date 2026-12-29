@@ -37,6 +37,12 @@ export const bulkOrderService = {
     return res.data;
   },
 
+  /** Delete a bulk order (admin only) */
+  deleteBulkOrder: async (id) => {
+    const res = await apiClient.delete(`${PREFIX}/${id}`);
+    return res.data;
+  },
+
   // ── Dynamic form fields (admin manages, public reads) ──────────────────────
 
   /** Fetch all configured bulk-order custom form fields */

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Boxes, AlertTriangle, XCircle, Search, Filter, Download, Eye, Edit2, Clock, X, RefreshCw, SquarePen } from 'lucide-react';
+import { Package, Boxes, AlertTriangle, XCircle, Search, Filter, Download, Eye, Edit2, Clock, X, RefreshCw, SquarePen, Trash2 } from 'lucide-react';
 import Pagination from '../../../components/common/Pagination';
 import './InventoryManagement.css';
 import { catalogService } from '../../../api/catalogService';
@@ -584,6 +584,25 @@ export default function InventoryManagement({ canEdit = true, canDelete = true }
                                     {canEdit && (
                                       <button className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors" title="Edit Stock" onClick={() => openEditModal(item, 'product')}>
                                         <SquarePen size={16} />
+                                      </button>
+                                    )}
+                                    {canDelete && (
+                                      <button
+                                        type="button"
+                                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                                        title="Delete"
+                                        onClick={async () => {
+                                          if (!window.confirm(`Delete product "${item.name}" from inventory? This cannot be undone.`)) return;
+                                          try {
+                                            await catalogService.deleteProduct(item._id);
+                                            toast.success('Product deleted');
+                                            fetchInventoryData();
+                                          } catch (err) {
+                                            toast.error(err.message || 'Failed to delete product');
+                                          }
+                                        }}
+                                      >
+                                        <Trash2 size={16} />
                                       </button>
                                     )}
                                   </div>

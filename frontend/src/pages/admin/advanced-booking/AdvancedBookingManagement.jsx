@@ -1,6 +1,6 @@
 import { ActiveBadge, RequestBadge, OrderBadge, Avatar } from '../../../components/admin/CommonComponents';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { RefreshCw, Search, Eye, X, Check, XCircle, Edit, Bell, FileText, Upload, Loader, Plus, Printer } from 'lucide-react';
+import { RefreshCw, Search, Eye, X, Check, XCircle, Edit, Bell, FileText, Upload, Loader, Plus, Printer, Trash2 } from 'lucide-react';
 import { advancedBookingService } from '../../../api/advancedBookingService';
 import { uploadAPI } from '../../../api/catalogAdminService';
 import { courierService } from '../../../api/courierService';
@@ -579,6 +579,26 @@ export default function AdvancedBookingManagement({ canCreate = true, canEdit = 
                               setSelectedCourierName(booking.shippingDetails?.courierName || '');
                               setScreenshotUrls(parseScreenshots(booking.paymentScreenshot));
                             }} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit Status"><Edit size={16} /></button>
+                          )}
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!window.confirm('Delete this advanced booking? This cannot be undone.')) return;
+                                try {
+                                  await advancedBookingService.deleteBooking(booking._id);
+                                  toast.success('Booking deleted');
+                                  setBookings(prev => prev.filter(b => b._id !== booking._id));
+                                  fetchBookingsAndMetrics();
+                                } catch (err) {
+                                  toast.error(err.message || 'Failed to delete booking');
+                                }
+                              }}
+                              className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                              title="Delete"
+                            >
+                              <Trash2 size={16} />
+                            </button>
                           )}
                         </div>
                       </td>

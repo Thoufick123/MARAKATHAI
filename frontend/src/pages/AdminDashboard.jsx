@@ -41,6 +41,7 @@ const adminRouteState = {
   '/admin/staff/add': { tab: 'staff', staffSubTab: 'add', staffMenuOpen: true },
   '/admin/staff/edit': { tab: 'staff', staffSubTab: 'add', staffMenuOpen: true },
   '/admin/staff/roles': { tab: 'staff', staffSubTab: 'role-assign', staffMenuOpen: true },
+  '/admin/catalog': { tab: 'v2-categories', catalogMenuOpen: true },
   '/admin/catalog/categories': { tab: 'v2-categories', catalogMenuOpen: true },
   '/admin/catalog/categories/add': { tab: 'v2-categories', categorySubTab: 'add', catalogMenuOpen: true },
   '/admin/catalog/categories/edit': { tab: 'v2-categories', categorySubTab: 'add', catalogMenuOpen: true },

@@ -231,7 +231,7 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
 
 
       {activeTab === 'rules' && (
-        <div className="max-w-2xl bg-white p-6 shadow rounded-md">
+        <div className="w-full bg-white p-6 shadow rounded-md">
           <h2 className="text-lg font-medium text-gray-900 mb-4">Calendar Availability</h2>
           <CustomCalendar
             config={config}
@@ -243,7 +243,7 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
       )}
 
       {activeTab === 'gift-fee' && (
-        <div className="max-w-5xl">
+        <div className="w-full">
           {editingRuleId ? (
             <EditGiftBoxRulePage
               ruleId={editingRuleId}

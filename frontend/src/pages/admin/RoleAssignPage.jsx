@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, SquarePen, Trash2 } from 'lucide-react';
+import { Plus, SquarePen, Trash2, Eye } from 'lucide-react';
+import ViewRecordModal from '../../components/admin/ViewRecordModal';
 import { staffAPI } from '../../api/staffService';
 import { roleAPI } from '../../api/roleService';
 import { ADMIN_MODULES } from '../../config/adminModules';
@@ -130,6 +131,7 @@ const PermissionTable = ({ modules, permissions, onToggle, onToggleRow, onToggle
 
 export default function RoleAssignPage({ onBack, targetStaff, currentUserPermissions = [], isAdmin = false }) {
   const [staffList, setStaffList] = useState([]);
+  const [viewingRole, setViewingRole] = useState(null);
   const [selectedStaff, setSelectedStaff] = useState(targetStaff || null);
   const [permissionModules, setPermissionModules] = useState(ADMIN_MODULES);
   const [staffPerms, setStaffPerms] = useState(initPerms(ADMIN_MODULES));
@@ -477,6 +479,14 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
                             <div className="flex items-center justify-center gap-3">
                               <button
                                 type="button"
+                                onClick={() => setViewingRole(role)}
+                                className="text-emerald-600 hover:text-emerald-700 transition-colors p-1"
+                                title="View Role"
+                              >
+                                <Eye size={16} />
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => openEditRoleForm(role)}
                                 className="text-blue-600 hover:text-blue-700 transition-colors p-1"
                                 title="Edit Role"
@@ -574,6 +584,16 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
         </>
       )}
 
+      <ViewRecordModal
+        isOpen={!!viewingRole}
+        onClose={() => setViewingRole(null)}
+        title="Role Details"
+        fields={viewingRole ? [
+          { label: 'Role Name', value: viewingRole.name },
+          { label: 'Enabled Modules', value: (viewingRole.permissions || []).filter(p => p.view || p.create || p.edit || p.delete).map(p => p.module) },
+          { label: 'Created At', value: viewingRole.createdAt ? new Date(viewingRole.createdAt).toLocaleString('en-IN') : '' },
+        ] : []}
+      />
     </div>
   );
 }

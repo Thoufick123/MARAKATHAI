@@ -337,6 +337,53 @@ const getCustomerOrders = async (req, res) => {
     }
 };
 
+// @desc    Update a customer's basic details (Admin only)
+// @route   PUT /api/auth/customers/:id
+// @access  Private/Admin
+const updateCustomer = async (req, res) => {
+    try {
+        const customer = await User.findOne({ _id: req.params.id, role: 'user' });
+        if (!customer) {
+            return res.status(404).json({ message: 'Customer not found' });
+        }
+
+        const { name, email, phone } = req.body;
+        if (name !== undefined) customer.name = String(name).trim();
+        if (email !== undefined) customer.email = String(email).trim().toLowerCase();
+        if (phone !== undefined) customer.phone = String(phone).trim();
+
+        const updated = await customer.save();
+        res.json({
+            success: true,
+            customer: {
+                _id: updated._id,
+                name: updated.name,
+                email: updated.email,
+                phone: updated.phone,
+                role: updated.role,
+                createdAt: updated.createdAt,
+            },
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message || 'Failed to update customer' });
+    }
+};
+
+// @desc    Delete a customer (Admin only)
+// @route   DELETE /api/auth/customers/:id
+// @access  Private/Admin
+const deleteCustomer = async (req, res) => {
+    try {
+        const customer = await User.findOneAndDelete({ _id: req.params.id, role: 'user' });
+        if (!customer) {
+            return res.status(404).json({ message: 'Customer not found' });
+        }
+        res.json({ success: true, message: 'Customer deleted successfully' });
+    } catch (error) {
+        res.status(500).json({ message: error.message || 'Failed to delete customer' });
+    }
+};
+
 // @desc    OAuth success callback to generate tokens and redirect
 // @route   GET /api/auth/:provider/callback
 // @access  Public
@@ -432,4 +479,4 @@ const resetPassword = async (req, res) => {
     }
 };
 
-module.exports = { registerUser, loginUser, refreshToken, forgotPassword, verifyResetToken, resetPassword, getProfile, updateProfile, getCustomers, getCustomerOrders, oauthSuccessCallback };
+module.exports = { registerUser, loginUser, refreshToken, forgotPassword, verifyResetToken, resetPassword, getProfile, updateProfile, getCustomers, getCustomerOrders, updateCustomer, deleteCustomer, oauthSuccessCallback };

@@ -175,9 +175,23 @@ const processRefund = async (req, res) => {
   }
 };
 
+// @desc    Delete refund record
+// @route   DELETE /api/refunds/:id
+// @access  Private/Admin
+const deleteRefund = async (req, res) => {
+  try {
+    const refund = await Refund.findByIdAndDelete(req.params.id);
+    if (!refund) return res.status(404).json({ message: 'Refund not found' });
+    res.json({ success: true, message: 'Refund record deleted' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   getRefunds,
   seedRefunds,
   approveRefund,
   processRefund,
+  deleteRefund,
 };

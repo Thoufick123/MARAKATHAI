@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus, Edit2, Trash2, Settings, ToggleLeft, ToggleRight, List, Columns, ShieldAlert, Download, RefreshCw, Sparkles, Layers, Globe, SquarePen, Trash, X, GripVertical, Image as ImageIcon } from 'lucide-react';
+import { Plus, Edit2, Trash2, Settings, ToggleLeft, ToggleRight, List, Columns, ShieldAlert, Download, RefreshCw, Sparkles, Layers, Globe, SquarePen, Trash, X, GripVertical, Image as ImageIcon, Eye } from 'lucide-react';
+import ViewRecordModal from '../../../components/admin/ViewRecordModal';
 import Pagination from '../../../components/common/Pagination';
 import { productV2API, categoryV2API, subCategoryV2API, clearCatalogCache } from '../../../api/catalogV2Service';
 import { gstService } from '../../../api/gstService';
@@ -29,6 +30,7 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
     const navigate = useNavigate();
     // List/Table state
     const [products, setProducts] = useState([]);
+    const [viewProduct, setViewProduct] = useState(null);
     const [loading, setLoading] = useState(false);
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('');
@@ -789,6 +791,9 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
                                                 <div className="flex gap-2 justify-center">
+                                                    <button type="button" onClick={() => setViewProduct(prod)} className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors" title="View">
+                                                        <Eye size={16} />
+                                                    </button>
                                                     {canEdit && (
                                                         <button onClick={() => navigate(`/admin/products/edit/${prod._id}`)} className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors" title="Edit">
                                                             <SquarePen size={16} />
@@ -1110,6 +1115,21 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                 onClose={() => setIsConfirmOpen(false)}
                 onConfirm={confirmAction}
                 message={confirmMessage}
+            />
+            <ViewRecordModal
+                isOpen={!!viewProduct}
+                onClose={() => setViewProduct(null)}
+                title="Product Details"
+                fields={viewProduct ? [
+                    { label: 'Image', value: viewProduct.images?.[0]?.url || viewProduct.image?.url || viewProduct.image, type: 'image' },
+                    { label: 'Name', value: viewProduct.name },
+                    { label: 'SKU', value: viewProduct.sku },
+                    { label: 'Category', value: viewProduct.category?.name },
+                    { label: 'Sub-Category', value: viewProduct.subCategory?.name },
+                    { label: 'Price', value: viewProduct.price != null ? `₹${viewProduct.price}` : '' },
+                    { label: 'Discount Price', value: viewProduct.discountPrice != null ? `₹${viewProduct.discountPrice}` : '' },
+                    { label: 'Active', value: viewProduct.isActive !== false },
+                ] : []}
             />
         </div>
     );

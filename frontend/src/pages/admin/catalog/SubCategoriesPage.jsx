@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Plus, Edit2, Trash2, Settings, ToggleLeft, ToggleRight, List, Columns, ShieldAlert, Download, RefreshCw, SquarePen, Trash } from 'lucide-react';
+import { Plus, Edit2, Trash2, Settings, ToggleLeft, ToggleRight, List, Columns, ShieldAlert, Download, RefreshCw, SquarePen, Trash, Eye } from 'lucide-react';
+import ViewRecordModal from '../../../components/admin/ViewRecordModal';
 import { subCategoryV2API, categoryV2API, attributeV2API, clearCatalogCache } from '../../../api/catalogV2Service';
 import { downloadExcelFile } from '../../../utils/exportUtils';
 import { SearchBar, Button, Badge, Card, StatusBadge } from '../../../components/admin/CommonComponents';
@@ -24,6 +25,7 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
     const navigate = useNavigate();
     // Lists
     const [subCategories, setSubCategories] = useState([]);
+    const [viewSubCategory, setViewSubCategory] = useState(null);
     const [categories, setCategories] = useState([]);
     const [attributes, setAttributes] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -413,7 +415,7 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                     <table className="w-full text-sm">
                         <thead className="sticky top-0 bg-[#F8F4EC] border-b border-[#E6DFD4]">
                             <tr>
-                                <th className="px-6 py-3.5 w-10 text-center">
+                                <th className="px-3 py-3 w-10 text-center">
                                     <input
                                         type="checkbox"
                                         checked={subCategories.length > 0 && selectedIds.length === subCategories.length}
@@ -422,20 +424,20 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                                     />
                                 </th>
                                 {['Sub-Category Name', 'Parent Category', 'Slug', 'Status', 'Actions'].map(h => (
-                                    <th key={h} className={`px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap ${['Parent Category', 'Slug', 'Status', 'Actions'].includes(h) ? 'text-center' : 'text-left'}`}>{h}</th>
+                                    <th key={h} className={`px-3 py-3 text-xs font-bold uppercase tracking-wider text-[#8B5E3C] whitespace-nowrap ${['Parent Category', 'Slug', 'Status', 'Actions'].includes(h) ? 'text-center' : 'text-left'}`}>{h}</th>
                                 ))}
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-[#E9DED3]">
                             {loading ? (
-                                <tr><td colSpan={6} className="px-6 py-4 whitespace-nowrap text-[16px] font-bold text-black-400 text-center">
+                                <tr><td colSpan={6} className="px-3 py-3 whitespace-nowrap text-sm font-bold text-black-400 text-center">
                                     <div className="flex items-center justify-center gap-2">
                                         <div className="w-4 h-4 border-2 border-[#8B5E3C] border-t-transparent rounded-full animate-spin" />
                                         Loading subcategories...
                                     </div>
                                 </td></tr>
                             ) : subCategories.length === 0 ? (
-                                <tr><td colSpan={6} className="px-6 py-4 text-center text-gray-400 text-[16px]">
+                                <tr><td colSpan={6} className="px-3 py-3 text-center text-gray-400 text-sm">
                                     <div className="flex flex-col items-center gap-3">
                                         <div className="w-12 h-12 bg-[#F8F4EC] rounded-full flex items-center justify-center text-2xl">🗂️</div>
                                         <p className="font-medium">No subcategories found.</p>
@@ -447,7 +449,7 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                                         key={sub._id}
                                         className={`border-b border-[#F0EAE2] transition-colors hover:bg-[#FDF9F5] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'}`}
                                     >
-                                        <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
+                                        <td className="px-3 py-3 whitespace-nowrap text-center text-sm">
                                             <input
                                                 type="checkbox"
                                                 checked={selectedIds.includes(sub._id)}
@@ -455,19 +457,19 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                                                 className="w-4 h-4 accent-[#8B5E3C] rounded cursor-pointer mx-auto block"
                                             />
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-[16px] font-bold text-black-400 text-center">
+                                        <td className="px-3 py-3 whitespace-nowrap text-sm font-bold text-black-400 text-center">
                                             <div className="flex items-center gap-4">
                                                 <div className="w-12 h-12 rounded-lg bg-[#F8F4EC] border border-[#E6DFD4] flex items-center justify-center text-xl overflow-hidden flex-shrink-0">🗂️</div>
-                                                <span className="font-bold text-[16px] text-gray-800">{sub.name}</span>
+                                                <span className="font-bold text-sm text-gray-800">{sub.name}</span>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap font-bold text-[16px] text-[#8B5E3C] text-center">{sub.category?.name || 'Unknown'}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
-                                            <span className="font-bold text-[16px] text-gray-800">
+                                        <td className="px-3 py-3 whitespace-nowrap font-bold text-sm text-[#8B5E3C] text-center">{sub.category?.name || 'Unknown'}</td>
+                                        <td className="px-3 py-3 whitespace-nowrap text-center text-sm">
+                                            <span className="font-bold text-sm text-gray-800">
                                                 {sub.slug}
                                             </span>
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
+                                        <td className="px-3 py-3 whitespace-nowrap text-center text-sm">
                                             {canEdit ? (
                                                 <button onClick={() => handleToggleStatus(sub)} title="Click to toggle">
                                                     <StatusBadge status={sub.isActive ? "Active" : "Inactive"} size={16} />
@@ -476,7 +478,7 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                                                 <StatusBadge status={sub.isActive ? "Active" : "Inactive"} size={16} />
                                             )}
                                         </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
+                                        <td className="px-3 py-3 whitespace-nowrap text-center text-sm">
                                             <div className="flex items-center justify-center gap-2">
                                                 {canEdit && (
                                                     <button
@@ -487,6 +489,14 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                                                         <Settings size={16} />
                                                     </button>
                                                 )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setViewSubCategory(sub)}
+                                                    className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors"
+                                                    title="View"
+                                                >
+                                                    <Eye size={16} />
+                                                </button>
                                                 {canEdit && (
                                                     <button
                                                         onClick={() => navigate(`/admin/catalog/sub-categories/edit/${sub._id}`)}
@@ -718,6 +728,18 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                 onClose={() => setIsConfirmOpen(false)}
                 onConfirm={confirmAction}
                 message={confirmMessage}
+            />
+            <ViewRecordModal
+                isOpen={!!viewSubCategory}
+                onClose={() => setViewSubCategory(null)}
+                title="Sub-Category Details"
+                fields={viewSubCategory ? [
+                    { label: 'Name', value: viewSubCategory.name },
+                    { label: 'Parent Category', value: viewSubCategory.category?.name || 'Unknown' },
+                    { label: 'Slug', value: viewSubCategory.slug },
+                    { label: 'Active', value: viewSubCategory.isActive },
+                    { label: 'Description', value: viewSubCategory.description },
+                ] : []}
             />
         </div>
     );

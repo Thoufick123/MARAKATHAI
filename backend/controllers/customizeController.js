@@ -161,6 +161,19 @@ const updateRequestStatus = async (req, res) => {
   }
 };
 
+// @desc    Delete customize request
+// @route   DELETE /api/customize/admin/requests/:id
+// @access  Private/Admin
+const deleteRequest = async (req, res) => {
+  try {
+    const request = await CustomizeRequest.findByIdAndDelete(req.params.id);
+    if (!request) return res.status(404).json({ message: 'Request not found' });
+    res.json({ success: true, message: 'Customize request deleted' });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to delete customize request', error: error.message });
+  }
+};
+
 module.exports = {
   getActiveFields,
   getAllFields,
@@ -171,4 +184,5 @@ module.exports = {
   getMyRequests,
   getAllRequests,
   updateRequestStatus,
+  deleteRequest,
 };

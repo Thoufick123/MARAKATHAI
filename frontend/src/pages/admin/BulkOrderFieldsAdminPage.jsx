@@ -1,12 +1,14 @@
 import { ActiveBadge, RequestBadge, OrderBadge, TypeBadge, StatusBadge } from '../../components/admin/CommonComponents';
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, CheckCircle, XCircle, SquarePen, Trash, Check, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, CheckCircle, XCircle, SquarePen, Trash, Check, X, Eye } from 'lucide-react';
+import ViewRecordModal from '../../components/admin/ViewRecordModal';
 import { bulkOrderService } from '../../api/bulkOrderService';
 import { toast } from 'react-hot-toast';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
 
 export default function BulkOrderFieldsAdminPage({ canCreate = true, canEdit = true, canDelete = true }) {
   const [deleteId, setDeleteId] = useState(null);
+  const [viewField, setViewField] = useState(null);
   const [fields, setFields] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -299,6 +301,14 @@ export default function BulkOrderFieldsAdminPage({ canCreate = true, canEdit = t
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
                       <div className="flex items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setViewField(field)}
+                          className="text-emerald-600 hover:text-emerald-700 transition-colors flex items-center justify-center"
+                          title="View"
+                        >
+                          <Eye size={16} />
+                        </button>
                         {canEdit && (
                           <button
                             onClick={() => handleOpenModal(field)}
@@ -509,7 +519,19 @@ export default function BulkOrderFieldsAdminPage({ canCreate = true, canEdit = t
         title="Delete Item"
         message="This action cannot be undone. Are you sure?"
       />
-      
+      <ViewRecordModal
+        isOpen={!!viewField}
+        onClose={() => setViewField(null)}
+        title="Bulk Order Field Details"
+        fields={viewField ? [
+          { label: 'Label', value: viewField.label },
+          { label: 'Type', value: viewField.type },
+          { label: 'Placeholder', value: viewField.placeholder },
+          { label: 'Required', value: !!viewField.required },
+          { label: 'Options', value: viewField.options || [] },
+          { label: 'Active', value: viewField.isActive !== false },
+        ] : []}
+      />
 </div>
   );
 }

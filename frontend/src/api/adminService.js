@@ -271,5 +271,27 @@ export const adminService = {
       (config) => axios.delete(`${API_URL}/gift-cards/admin/box-rules/${id}`, config),
       'Failed to delete gift box rule'
     );
+  },
+
+  // Customer Management
+  updateCustomer: async (id, data) => {
+    return withAuthRetry(
+      (config) => axios.put(`${API_URL}/auth/customers/${id}`, data, config),
+      'Failed to update customer'
+    );
+  },
+
+  deleteCustomer: async (id) => {
+    return withAuthRetry(
+      (config) => axios.delete(`${API_URL}/auth/customers/${id}`, config),
+      'Failed to delete customer'
+    );
+  },
+
+  deleteRefund: async (id) => {
+    return withAuthRetry(
+      (config) => axios.delete(`${API_URL}/refunds/${id}`, config),
+      'Failed to delete refund'
+    );
   }
 };

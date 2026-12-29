@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getRefunds, seedRefunds, approveRefund, processRefund } = require('../controllers/refundController');
+const { getRefunds, seedRefunds, approveRefund, processRefund, deleteRefund } = require('../controllers/refundController');
 const { getMyRefunds } = require('../controllers/userRefundController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 
@@ -18,5 +18,8 @@ router.route('/:id/approve')
 
 router.route('/:id/process')
   .put(protect, authorize('admin'), processRefund);
+
+router.route('/:id')
+  .delete(protect, authorize('admin'), deleteRefund);
 
 module.exports = router;

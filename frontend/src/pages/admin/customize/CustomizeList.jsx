@@ -299,6 +299,25 @@ export default function CustomizeList({ canCreate, canEdit, canDelete }) {
                           </button>
                         </>
                       )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!window.confirm('Delete this customize request? This cannot be undone.')) return;
+                            try {
+                              await customizeService.deleteRequest(req._id);
+                              toast.success('Request deleted');
+                              fetchRequests();
+                            } catch (err) {
+                              toast.error(err.message || 'Failed to delete request');
+                            }
+                          }}
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors flex items-center justify-center"
+                          title="Delete"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

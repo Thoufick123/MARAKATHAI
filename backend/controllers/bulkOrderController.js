@@ -207,3 +207,27 @@ exports.updateBulkOrderStatus = async (req, res) => {
     });
   }
 };
+
+// ── @desc    Delete bulk order (Admin)
+// ── @route   DELETE /api/bulk-orders/:id
+// ── @access  Private/Admin
+exports.deleteBulkOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid bulk order ID' });
+    }
+    const order = await BulkOrder.findByIdAndDelete(id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Bulk order not found' });
+    }
+    res.status(200).json({ success: true, message: 'Bulk order deleted' });
+  } catch (error) {
+    console.error('deleteBulkOrder error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to delete bulk order',
+      error: process.env.NODE_ENV !== 'production' ? error.message : undefined,
+    });
+  }
+};

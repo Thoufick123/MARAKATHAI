@@ -1,6 +1,7 @@
 import { ActiveBadge, RequestBadge, OrderBadge } from '../../../components/admin/CommonComponents';
 import React, { useState, useEffect } from 'react';
-import { Pencil, Trash2, Download, Plus, Search, ChevronDown, Check, X, Lock, AlertCircle, RefreshCw, SquarePen } from 'lucide-react';
+import { Pencil, Trash2, Download, Plus, Search, ChevronDown, Check, X, Lock, AlertCircle, RefreshCw, SquarePen, Eye } from 'lucide-react';
+import ViewRecordModal from '../../../components/admin/ViewRecordModal';
 import toast from 'react-hot-toast';
 import { downloadExcelFile } from '../../../utils/exportUtils';
 
@@ -9,6 +10,7 @@ import ConfirmDialog from '../../../components/admin/ConfirmDialog';
 
 export default function CancellationManagementPage({ canCreate = true, canEdit = true, canDelete = true }) {
   const [deleteId, setDeleteId] = useState(null);
+  const [viewRule, setViewRule] = useState(null);
   const [activeTab, setActiveTab] = useState('COD');
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -405,6 +407,9 @@ export default function CancellationManagementPage({ canCreate = true, canEdit =
                         <td className="text-[16px] px-4 py-4 text-center whitespace-nowrap">
                           {rule.status !== 'Locked' ? (
                             <div className="flex items-center justify-center gap-2">
+                              <button type="button" onClick={() => setViewRule(rule)} className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors" title="View">
+                                <Eye size={16} />
+                              </button>
                               {canEdit && (
                                 <button onClick={() => handleEditRule(rule)} className="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors">
                                   <SquarePen size={16} />
@@ -584,7 +589,19 @@ export default function CancellationManagementPage({ canCreate = true, canEdit =
         title="Delete Item"
         message="This action cannot be undone. Are you sure?"
       />
-      
+      <ViewRecordModal
+        isOpen={!!viewRule}
+        onClose={() => setViewRule(null)}
+        title="Cancellation Rule Details"
+        fields={viewRule ? [
+          { label: 'Payment Type', value: viewRule.paymentType },
+          { label: 'Order Stage', value: viewRule.orderStatus },
+          { label: 'Deduction Type', value: viewRule.deductionType },
+          { label: 'Deduction Value', value: viewRule.deductionValue },
+          { label: 'Refund Method', value: viewRule.refundMethod },
+          { label: 'Status', value: viewRule.status },
+        ] : []}
+      />
 </div>
   );
 }
