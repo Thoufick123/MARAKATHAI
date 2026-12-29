@@ -48,7 +48,7 @@ const buildPricingSnapshot = ({ pricing = {}, subtotal, discountAmount, fees, sh
     gst_amount: amount(pricing.gst_amount ?? pricing.gstAmount ?? gstAmount),
   };
   const ADVANCE_KEYWORDS = ['advance', 'advance payment', 'cod advance'];
-  const isAdvanceFee = (name) => ADVANCE_KEYWORDS.some(kw => String(name || '').toLowerCase().includes(kw));
+  const isAdvanceFee = (name) => ADVANCE_KEYWORDS.some(kw => String(name || '').toLowerCase().includes(kw)) || String(name || '').trim().toLowerCase() === 'cod';
 
   // Advance-payment is a payment, not an additional charge — exclude it from the order total.
   const billableFees = (Array.isArray(fees) ? fees : []).filter(fee => !isAdvanceFee(fee.name));

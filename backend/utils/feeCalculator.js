@@ -195,7 +195,11 @@ const calculateOrderFees = ({ fees = [], subtotal = 0, items = [], state = '', p
 
       const feeName = String(fee.feeName || 'Fee');
       const categoryName = String(fee.feeCategory?.name || '');
-      const isAdvance = `${feeName} ${categoryName}`.toLowerCase().includes('advance');
+      const feePaymentMethod = normalizePaymentMethod(fee.paymentMethod?.name || fee.paymentMethod);
+      const isAdvance =
+        `${feeName} ${categoryName}`.toLowerCase().includes('advance') ||
+        categoryName.trim().toLowerCase() === 'cod' ||
+        feePaymentMethod === 'cod';
 
       if (isAdvance) {
         if (normalizePaymentMethod(paymentMethod) === 'cod') {
