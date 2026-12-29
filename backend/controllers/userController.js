@@ -28,6 +28,9 @@ const addAddress = async (req, res) => {
             return res.status(404).json({ message: 'User not found' });
         }
 
+        if (!req.body.phone || !/^\d{10}$/.test(String(req.body.phone).trim())) {
+            return res.status(400).json({ message: 'A valid 10-digit phone number is required' });
+        }
         if (!req.body.pinCode || !/^\d{6}$/.test(String(req.body.pinCode).trim())) {
             return res.status(400).json({ message: 'A valid 6-digit PIN code is required' });
         }
@@ -88,6 +91,9 @@ const updateAddress = async (req, res) => {
             user.addresses.forEach(addr => addr.isDefault = false);
         }
 
+        if (req.body.phone !== undefined && !/^\d{10}$/.test(String(req.body.phone).trim())) {
+            return res.status(400).json({ message: 'A valid 10-digit phone number is required' });
+        }
         if (req.body.pinCode !== undefined && !/^\d{6}$/.test(String(req.body.pinCode).trim())) {
             return res.status(400).json({ message: 'A valid 6-digit PIN code is required' });
         }

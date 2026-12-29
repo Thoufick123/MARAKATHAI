@@ -810,8 +810,8 @@ export default function CustomerProfilePage({
       }
       if (addr.phone && addr.phone.trim()) {
         const addrPhone = addr.phone.replace(/\D/g, '');
-        if (addrPhone.length < 6 || addrPhone.length > 15) {
-          toast.error(`Address ${i + 1}: Phone number must be between 6 and 15 digits.`);
+        if (addrPhone.length !== 10) {
+          toast.error(`Address ${i + 1}: Valid 10-digit phone number is required.`);
           return;
         }
       }

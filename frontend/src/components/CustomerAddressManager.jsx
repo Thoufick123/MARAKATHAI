@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Edit3, Trash2, Plus, Check } from 'lucide-react';
 import useAddressStore from '../store/useAddressStore';
 import { authService } from '../api/authService';
+import { stateDistricts } from '../utils/indiaStates';
 import toast from 'react-hot-toast';
 
 const emptyAddress = {
@@ -10,7 +11,9 @@ const emptyAddress = {
   phone: '',
   address: '',
   city: '',
+  customCity: '',
   state: '',
+  customState: '',
   pinCode: '',
   landmark: '',
   isDefault: false,
@@ -49,7 +52,17 @@ export default function CustomerAddressManager() {
   const handleOpenModal = (address = null) => {
     if (address) {
       setEditingId(address._id);
-      setForm(address);
+      const hasKnownState = Boolean(address.state && stateDistricts[address.state]);
+      const knownDistricts = hasKnownState ? stateDistricts[address.state] : [];
+      const hasKnownCity = Boolean(address.city && knownDistricts.includes(address.city));
+      setForm({
+        ...emptyAddress,
+        ...address,
+        state: address.state ? (hasKnownState ? address.state : 'Other') : '',
+        customState: address.state && !hasKnownState ? address.state : '',
+        city: address.city ? (hasKnownState ? (hasKnownCity ? address.city : 'Other') : address.city) : '',
+        customCity: hasKnownState && address.city && !hasKnownCity ? address.city : '',
+      });
     } else {
       const currentUser = authService.getCurrentUser();
       setEditingId(null);
@@ -71,15 +84,32 @@ export default function CustomerAddressManager() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!/^\d{10}$/.test(String(form.phone || '').trim())) {
+      toast.error('Valid 10-digit phone number is required.');
+      return;
+    }
     if (!/^\d{6}$/.test(String(form.pinCode || '').trim())) {
       toast.error('Valid 6-digit PIN code is required.');
       return;
     }
+    const finalState = form.state === 'Other' ? (form.customState || '').trim() : (form.state || '').trim();
+    const finalCity = form.city === 'Other' ? (form.customCity || '').trim() : (form.city || '').trim();
+    if (!finalState) {
+      toast.error('State is required.');
+      return;
+    }
+    if (!finalCity) {
+      toast.error('City is required.');
+      return;
+    }
+    const { customState, customCity, ...restForm } = form;
+    const payload = { ...restForm, state: finalState, city: finalCity };
+
     let res;
     if (editingId) {
-      res = await updateAddress(editingId, form);
+      res = await updateAddress(editingId, payload);
     } else {
-      res = await addAddress(form);
+      res = await addAddress(payload);
     }
 
     if (res.success) {
@@ -166,11 +196,77 @@ export default function CustomerAddressManager() {
             <form onSubmit={handleSave} className="grid gap-4 md:grid-cols-2">
               <Field label="Label (e.g. Home, Work)" value={form.label} onChange={(val) => setForm({ ...form, label: val })} required />
               <Field label="Full Name" value={form.fullName} onChange={(val) => setForm({ ...form, fullName: val })} required />
-              <Field label="Phone" value={form.phone} onChange={(val) => setForm({ ...form, phone: val })} required />
+              <Field label="Phone" type="tel" value={form.phone} onChange={(val) => setForm({ ...form, phone: val.replace(/\D/g, '').slice(0, 10) })} inputMode="numeric" maxLength={10} pattern="\d{10}" placeholder="10-digit phone number" required />
               <Field label="Pincode" value={form.pinCode} onChange={(val) => setForm({ ...form, pinCode: val.replace(/\D/g, '').slice(0, 6) })} inputMode="numeric" maxLength={6} pattern="\d{6}" placeholder="6-digit pincode" required />
               <Field className="md:col-span-2" label="Address" value={form.address} onChange={(val) => setForm({ ...form, address: val })} required />
-              <Field label="City" value={form.city} onChange={(val) => setForm({ ...form, city: val })} required />
-              <Field label="State" value={form.state} onChange={(val) => setForm({ ...form, state: val })} required />
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#141225]">
+                  State <span className="text-red-500">*</span>
+                </label>
+                <select
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value, customState: '', city: '', customCity: '' })}
+                  className="w-full rounded-[8px] border border-[#E9DED3] bg-white px-4 py-2 text-sm text-[#141225] outline-none focus:border-[#D9B382]"
+                  required
+                >
+                  <option value="">Select State</option>
+                  {Object.keys(stateDistricts).map((st) => (
+                    <option key={st} value={st}>{st}</option>
+                  ))}
+                  <option value="Other">Other</option>
+                </select>
+                {form.state === 'Other' && (
+                  <input
+                    type="text"
+                    value={form.customState || ''}
+                    onChange={(e) => setForm({ ...form, customState: e.target.value })}
+                    placeholder="Enter state"
+                    className="mt-2 w-full rounded-[8px] border border-[#E9DED3] px-4 py-2 text-sm text-[#141225] outline-none focus:border-[#D9B382]"
+                    required
+                  />
+                )}
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-bold text-[#141225]">
+                  City <span className="text-red-500">*</span>
+                </label>
+                {form.state === 'Other' ? (
+                  <input
+                    type="text"
+                    value={form.city || ''}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    placeholder="Enter city / district"
+                    className="w-full rounded-[8px] border border-[#E9DED3] px-4 py-2 text-sm text-[#141225] outline-none focus:border-[#D9B382]"
+                    required
+                  />
+                ) : (
+                  <>
+                    <select
+                      value={form.city}
+                      onChange={(e) => setForm({ ...form, city: e.target.value, customCity: '' })}
+                      disabled={!form.state}
+                      className="w-full rounded-[8px] border border-[#E9DED3] bg-white px-4 py-2 text-sm text-[#141225] outline-none focus:border-[#D9B382] disabled:bg-gray-100 disabled:text-gray-400"
+                      required
+                    >
+                      <option value="">{form.state ? 'Select City / District' : 'Select state first'}</option>
+                      {(stateDistricts[form.state] || []).map((dist) => (
+                        <option key={dist} value={dist}>{dist}</option>
+                      ))}
+                      {form.state && <option value="Other">Other (Type manually)</option>}
+                    </select>
+                    {form.city === 'Other' && (
+                      <input
+                        type="text"
+                        value={form.customCity || ''}
+                        onChange={(e) => setForm({ ...form, customCity: e.target.value })}
+                        placeholder="Enter city / district"
+                        className="mt-2 w-full rounded-[8px] border border-[#E9DED3] px-4 py-2 text-sm text-[#141225] outline-none focus:border-[#D9B382]"
+                        required
+                      />
+                    )}
+                  </>
+                )}
+              </div>
               <Field className="md:col-span-2" label="Landmark (Optional)" value={form.landmark} onChange={(val) => setForm({ ...form, landmark: val })} />
               
               <div className="md:col-span-2 flex items-center gap-2 mt-2">
