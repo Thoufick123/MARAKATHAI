@@ -178,6 +178,9 @@ const addOrderItems = async (req, res) => {
     if (!shippingAddress.phone || !/^\d{10}$/.test(shippingAddress.phone)) {
       return res.status(400).json({ message: 'A valid 10-digit phone number is required for shipping' });
     }
+    if (!/^\d{6}$/.test(String(shippingAddress.pinCode).trim())) {
+      return res.status(400).json({ message: 'A valid 6-digit PIN code is required for shipping' });
+    }
 
     if (true) { // keeping the else block structure
       const giftOrderItem = orderItems?.find((item) => item.isGift);

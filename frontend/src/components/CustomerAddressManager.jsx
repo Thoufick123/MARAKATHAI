@@ -16,7 +16,7 @@ const emptyAddress = {
   isDefault: false,
 };
 
-const Field = ({ label, value, onChange, required, type = 'text', className = '' }) => (
+const Field = ({ label, value, onChange, required, type = 'text', className = '', ...rest }) => (
   <div className={className}>
     <label className="mb-1 block text-sm font-bold text-[#141225]">
       {label} {required && <span className="text-red-500">*</span>}
@@ -27,6 +27,7 @@ const Field = ({ label, value, onChange, required, type = 'text', className = ''
       onChange={(e) => onChange(e.target.value)}
       className="w-full rounded-[8px] border border-[#E9DED3] px-4 py-2 text-sm text-[#141225] outline-none focus:border-[#D9B382]"
       required={required}
+      {...rest}
     />
   </div>
 );
@@ -70,6 +71,10 @@ export default function CustomerAddressManager() {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!/^\d{6}$/.test(String(form.pinCode || '').trim())) {
+      toast.error('Valid 6-digit PIN code is required.');
+      return;
+    }
     let res;
     if (editingId) {
       res = await updateAddress(editingId, form);
@@ -162,7 +167,7 @@ export default function CustomerAddressManager() {
               <Field label="Label (e.g. Home, Work)" value={form.label} onChange={(val) => setForm({ ...form, label: val })} required />
               <Field label="Full Name" value={form.fullName} onChange={(val) => setForm({ ...form, fullName: val })} required />
               <Field label="Phone" value={form.phone} onChange={(val) => setForm({ ...form, phone: val })} required />
-              <Field label="Pincode" value={form.pinCode} onChange={(val) => setForm({ ...form, pinCode: val })} required />
+              <Field label="Pincode" value={form.pinCode} onChange={(val) => setForm({ ...form, pinCode: val.replace(/\D/g, '').slice(0, 6) })} inputMode="numeric" maxLength={6} pattern="\d{6}" placeholder="6-digit pincode" required />
               <Field className="md:col-span-2" label="Address" value={form.address} onChange={(val) => setForm({ ...form, address: val })} required />
               <Field label="City" value={form.city} onChange={(val) => setForm({ ...form, city: val })} required />
               <Field label="State" value={form.state} onChange={(val) => setForm({ ...form, state: val })} required />
