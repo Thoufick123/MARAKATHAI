@@ -156,10 +156,27 @@ export const VariantManagement = ({
         }
     };
 
+    const sanitizeDecimalInput = (val) => {
+        const cleaned = String(val).replace(/[^0-9.]/g, '');
+        const parts = cleaned.split('.');
+        return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : cleaned;
+    };
+
+    const sanitizeIntegerInput = (val) => String(val).replace(/\D/g, '');
+
     const handleFieldChange = (index, field, value) => {
+        const decimalFields = ['basePrice', 'discountPrice', 'weight', 'length', 'width', 'height'];
+        const integerFields = ['inventory', 'lowStockAlert'];
+        let nextValue = value;
+        if (decimalFields.includes(field)) {
+            nextValue = sanitizeDecimalInput(value);
+        } else if (integerFields.includes(field)) {
+            nextValue = sanitizeIntegerInput(value);
+        }
+
         onChange(prevVariants => {
             const updated = [...prevVariants];
-            updated[index] = { ...updated[index], [field]: value };
+            updated[index] = { ...updated[index], [field]: nextValue };
             
             if (['length', 'width', 'height'].includes(field)) {
                 const v = updated[index];
@@ -202,10 +219,10 @@ export const VariantManagement = ({
                 <div className="flex gap-4">
                     <div className="flex items-center gap-2">
                         <input 
-                            type="text" inputMode="numeric" 
+                            type="text" inputMode="decimal" 
                             placeholder="Bulk Price" 
                             value={bulkPrice}
-                            onChange={e => setBulkPrice(e.target.value)}
+                            onChange={e => setBulkPrice(sanitizeDecimalInput(e.target.value))}
                             className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm w-32"
                         />
                         <Button type="button" size="sm" variant="outline" onClick={() => handleBulkApply('basePrice', bulkPrice)}>Apply</Button>
@@ -215,7 +232,7 @@ export const VariantManagement = ({
                             type="text" inputMode="numeric" 
                             placeholder="Bulk Inv." 
                             value={bulkInventory}
-                            onChange={e => setBulkInventory(e.target.value)}
+                            onChange={e => setBulkInventory(sanitizeIntegerInput(e.target.value))}
                             className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm w-32"
                         />
                         <Button type="button" size="sm" variant="outline" onClick={() => handleBulkApply('inventory', bulkInventory)}>Apply</Button>
@@ -250,6 +267,7 @@ export const VariantManagement = ({
                                     <th className="px-4 py-3 sticky left-0 bg-gray-50 z-10 border-r border-gray-200 w-48">Variant</th>
                                     <th className="px-4 py-3">SKU</th>
                                     <th className="px-4 py-3 w-28">Price ($)</th>
+                                    <th className="px-4 py-3 w-28">Discount Price</th>
                                     <th className="px-4 py-3 w-28">Inventory</th>
                                     <th className="px-4 py-3 w-24 text-center">Status</th>
                                 </tr>
@@ -277,9 +295,17 @@ export const VariantManagement = ({
                                             </td>
                                             <td className="px-4 py-3">
                                                 <input
-                                                    type="text" inputMode="numeric"
+                                                    type="text" inputMode="decimal"
                                                     value={variant.basePrice ?? ''}
                                                     onChange={(e) => handleFieldChange(idx, 'basePrice', e.target.value)}
+                                                    className="w-full px-2 py-1.5 border border-gray-200 rounded text-xs focus:ring-1 focus:ring-amber-500"
+                                                />
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <input
+                                                    type="text" inputMode="decimal"
+                                                    value={variant.discountPrice ?? ''}
+                                                    onChange={(e) => handleFieldChange(idx, 'discountPrice', e.target.value)}
                                                     className="w-full px-2 py-1.5 border border-gray-200 rounded text-xs focus:ring-1 focus:ring-amber-500"
                                                 />
                                             </td>
@@ -305,7 +331,7 @@ export const VariantManagement = ({
                                         </tr>
                                         {expandedRows[idx] && (
                                             <tr className="bg-gray-50/50">
-                                                <td colSpan={6} className="p-6 border-b border-gray-200">
+                                                <td colSpan={7} className="p-6 border-b border-gray-200">
                                                     <div className="grid grid-cols-2 gap-8">
                                                         <div className="space-y-4">
                                                             <h4 className="text-sm font-bold text-gray-900 border-b pb-2">Pricing & Logistics</h4>

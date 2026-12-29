@@ -148,6 +148,8 @@ export default function CompleteOrderPage({ onNavigate, user, onAuthSuccess, onA
     let { value } = e.target;
     if (name === 'pinCode') {
       value = value.replace(/\D/g, '').slice(0, 6);
+    } else if (name === 'phone') {
+      value = value.replace(/\D/g, '').slice(0, 10);
     }
     setFormData(prev => ({ ...prev, [name]: value }));
 
@@ -517,7 +519,7 @@ export default function CompleteOrderPage({ onNavigate, user, onAuthSuccess, onA
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1">Phone Number *</label>
-                      <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className={`w-full px-4 py-2.5 rounded-xl border ${formErrors.phone ? 'border-red-500 bg-red-50 focus:ring-red-500' : 'border-[#E6DFD4] focus:ring-[#8B5E3C]/30'} focus:outline-none focus:ring-2`} required />
+                      <input type="tel" name="phone" inputMode="numeric" maxLength={10} pattern="\d{10}" placeholder="10-digit phone number" value={formData.phone} onChange={handleInputChange} className={`w-full px-4 py-2.5 rounded-xl border ${formErrors.phone ? 'border-red-500 bg-red-50 focus:ring-red-500' : 'border-[#E6DFD4] focus:ring-[#8B5E3C]/30'} focus:outline-none focus:ring-2`} required />
                       {formErrors.phone && <p className="text-red-500 text-[10px] mt-1">{formErrors.phone}</p>}
                     </div>
                   </div>

@@ -206,6 +206,20 @@ export default function CouponManagementPage({ canCreate = true, canEdit = true,
     return subCategories.filter((subCategory) => getSubCategoryParentId(subCategory) === form.category);
   }, [form.category, subCategories]);
 
+  const filteredProducts = useMemo(() => {
+    return products.filter((p) => {
+      if (form.category) {
+        const prodCatId = p.category?._id || p.category || '';
+        if (String(prodCatId) !== String(form.category)) return false;
+      }
+      if (form.subCategory) {
+        const prodSubId = p.subCategory?._id || p.subCategory || '';
+        if (String(prodSubId) !== String(form.subCategory)) return false;
+      }
+      return true;
+    });
+  }, [products, form.category, form.subCategory]);
+
   const resetForm = () => {
     setForm(emptyForm);
     setEditingCoupon(null);
@@ -510,14 +524,14 @@ export default function CouponManagementPage({ canCreate = true, canEdit = true,
               <div className="grid gap-5 md:grid-cols-3">
                 <div>
                   <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Category</label>
-                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value, subCategory: '' })} className={inputCls}>
+                  <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value, subCategory: '', product: '' })} className={inputCls}>
                     <option value="">Any</option>
                     {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Sub Category</label>
-                  <select value={form.subCategory} onChange={(e) => setForm({ ...form, subCategory: e.target.value })} className={inputCls} disabled={!form.category || filteredSubCategories.length === 0}>
+                  <select value={form.subCategory} onChange={(e) => setForm({ ...form, subCategory: e.target.value, product: '' })} className={inputCls} disabled={!form.category || filteredSubCategories.length === 0}>
                     <option value="">{form.category ? (filteredSubCategories.length === 0 ? 'No sub-categories' : 'Any sub-category') : 'Select category first'}</option>
                     {filteredSubCategories.map((sub) => <option key={sub._id} value={sub._id}>{sub.name}</option>)}
                   </select>
@@ -525,8 +539,8 @@ export default function CouponManagementPage({ canCreate = true, canEdit = true,
                 <div>
                   <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Product</label>
                   <select value={form.product} onChange={(e) => setForm({ ...form, product: e.target.value })} className={inputCls}>
-                    <option value="">Any</option>
-                    {products.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
+                    <option value="">{filteredProducts.length === 0 && (form.category || form.subCategory) ? 'No matching products' : 'Any'}</option>
+                    {filteredProducts.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
                   </select>
                 </div>
               </div>
