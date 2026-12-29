@@ -56,6 +56,7 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
         isRequired: false,
         isSearchable: false,
         isFilterable: false,
+        isVariant: true,
         visibleOnProduct: true,
         visibleOnWebsite: true,
         values: [], // Array of { value, colorCode, displayOrder }
@@ -186,7 +187,7 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                 isRequired: false,
                 isSearchable: false,
                 isFilterable: false,
-                isVariant: false,
+                isVariant: true,
                 visibleOnProduct: true,
                 visibleOnWebsite: true,
                 values: [],

@@ -144,7 +144,11 @@ export default function CompleteOrderPage({ onNavigate, user, onAuthSuccess, onA
   };
 
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    let { value } = e.target;
+    if (name === 'pinCode') {
+      value = value.replace(/\D/g, '').slice(0, 6);
+    }
     setFormData(prev => ({ ...prev, [name]: value }));
 
     // Real-time TN district validation for Other State
@@ -578,7 +582,7 @@ export default function CompleteOrderPage({ onNavigate, user, onAuthSuccess, onA
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1">Pincode *</label>
-                      <input type="text" name="pinCode" value={formData.pinCode} onChange={handleInputChange} className={`w-full px-4 py-2.5 rounded-xl border ${formErrors.pinCode ? 'border-red-500 bg-red-50 focus:ring-red-500' : 'border-[#E6DFD4] focus:ring-[#8B5E3C]/30'} focus:outline-none focus:ring-2`} required />
+                      <input type="text" name="pinCode" inputMode="numeric" maxLength={6} pattern="\d{6}" placeholder="6-digit pincode" value={formData.pinCode} onChange={handleInputChange} className={`w-full px-4 py-2.5 rounded-xl border ${formErrors.pinCode ? 'border-red-500 bg-red-50 focus:ring-red-500' : 'border-[#E6DFD4] focus:ring-[#8B5E3C]/30'} focus:outline-none focus:ring-2`} required />
                       {formErrors.pinCode && <p className="text-red-500 text-[10px] mt-1">{formErrors.pinCode}</p>}
                     </div>
                     <div>

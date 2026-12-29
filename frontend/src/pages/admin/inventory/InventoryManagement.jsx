@@ -419,7 +419,7 @@ export default function InventoryManagement({ canEdit = true, canDelete = true }
                 <h2 className="text-3xl font-bold font-serif mb-2 text-gray-900">{viewProduct?.name}</h2>
                 <p className="text-sm text-gray-600 mb-6">{viewProduct?.description}</p>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-8 bg-gray-50 p-6 rounded-xl border border-gray-100">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-y-6 gap-x-8 bg-gray-50 p-6 rounded-xl border border-gray-100">
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Category</p>
                     <p className="text-base font-medium text-gray-800">{viewProduct?.category?.name || 'N/A'}</p>
@@ -427,6 +427,17 @@ export default function InventoryManagement({ canEdit = true, canDelete = true }
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Price</p>
                     <p className="text-base font-medium text-gray-800">₹{viewProduct?.price}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Discount Price</p>
+                    <p className="text-base font-medium text-emerald-700">
+                      {(() => {
+                        const productVariants = getProductVariants(viewProduct);
+                        const primaryVariant = productVariants.find(v => v.isPrimary) || productVariants[0];
+                        const discount = Number(viewProduct?.discountPrice || primaryVariant?.discountPrice || 0);
+                        return discount > 0 ? `₹${discount}` : '-';
+                      })()}
+                    </p>
                   </div>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-1">Current Stock</p>
@@ -479,6 +490,12 @@ export default function InventoryManagement({ canEdit = true, canDelete = true }
                           <div className="variant-stat">
                             <p className="variant-stat-label">Reserve Stock</p>
                             <p className="variant-stat-value">{v.reserveStock || 0}</p>
+                          </div>
+                          <div className="variant-stat">
+                            <p className="variant-stat-label">Discount Price</p>
+                            <p className="variant-stat-value text-emerald-700">
+                              {v.discountPrice > 0 ? `₹${v.discountPrice}` : '-'}
+                            </p>
                           </div>
                         </div>
 

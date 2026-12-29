@@ -716,21 +716,21 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                                         className="w-4 h-4 accent-[#8B5E3C] rounded cursor-pointer mx-auto block"
                                     />
                                 </th>
-                                {['Product', 'Category', 'Price', 'Total Stock', 'Status', 'Actions'].map(h => (
+                                {['Product', 'Category', 'Price', 'Discount Price', 'Total Stock', 'Status', 'Actions'].map(h => (
                                     <th key={h} className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap text-center">{h}</th>
                                 ))}
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-[#E9DED3]">
                             {loading ? (
-                                <tr><td colSpan={7} className="px-6 py-4 text-center text-gray-400 text-[16px]">
+                                <tr><td colSpan={8} className="px-6 py-4 text-center text-gray-400 text-[16px]">
                                     <div className="flex items-center justify-center gap-2">
                                         <div className="w-4 h-4 border-2 border-[#8B5E3C] border-t-transparent rounded-full animate-spin" />
                                         Loading catalog products...
                                     </div>
                                 </td></tr>
                             ) : products.length === 0 ? (
-                                <tr><td colSpan={7} className="px-6 py-4 text-center text-gray-400 text-[16px]">
+                                <tr><td colSpan={8} className="px-6 py-4 text-center text-gray-400 text-[16px]">
                                     <div className="flex flex-col items-center gap-3">
                                         <div className="w-12 h-12 bg-[#F8F4EC] rounded-full flex items-center justify-center text-2xl">🧸</div>
                                         <p className="font-medium">No products matched criteria.</p>
@@ -769,6 +769,9 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-[16px] font-semibold text-[#8B5E3C] text-center">{prod.category?.name || 'Unknown'}</td>
                                             <td className="px-6 py-4 whitespace-nowrap text-[16px] font-semibold text-amber-900 text-center">₹{(prod.price || 0).toFixed(2)}</td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-[16px] font-semibold text-emerald-700 text-center">
+                                                {prod.discountPrice > 0 ? `₹${Number(prod.discountPrice).toFixed(2)}` : '-'}
+                                            </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
                                                 <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-semibold ${prod.isLowStock ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'
                                                     }`}>

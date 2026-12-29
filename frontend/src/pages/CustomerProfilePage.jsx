@@ -817,8 +817,8 @@ export default function CustomerProfilePage({
       }
       if (addr.pinCode && addr.pinCode.trim()) {
         const pinDigits = addr.pinCode.replace(/\D/g, '');
-        if (pinDigits.length < 5 || pinDigits.length > 10) {
-          toast.error(`Address ${i + 1}: PIN code must be between 5 and 10 digits.`);
+        if (pinDigits.length !== 6) {
+          toast.error(`Address ${i + 1}: Valid 6-digit PIN code is required.`);
           return;
         }
       }
