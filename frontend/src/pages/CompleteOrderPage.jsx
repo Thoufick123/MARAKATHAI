@@ -629,28 +629,30 @@ export default function CompleteOrderPage({ onNavigate, user, onAuthSuccess, onA
                   </div>
                 </label>
 
-                <div className="flex flex-col w-full h-full relative">
-                  <label className={`h-full w-full relative p-4 rounded-2xl border-2 transition-all flex items-center gap-4 ${paymentMethod === 'COD' ? 'border-[#8B5E3C] bg-[#F8F4EC]/50 cursor-pointer' : 'border-[#E6DFD4] bg-white cursor-pointer hover:border-[#8B5E3C]/50'} ${!codStatus.codEnabled ? '!cursor-not-allowed opacity-100' : ''}`}>
-                    <input 
-                      type="radio" 
-                      name="paymentMethod" 
-                      value="COD" 
-                      checked={paymentMethod === 'COD'} 
-                      onChange={(e) => setPaymentMethod(e.target.value)} 
-                      disabled={!codStatus.codEnabled}
-                      className="w-4 h-4 text-[#8B5E3C] focus:ring-[#8B5E3C] disabled:cursor-not-allowed shrink-0" 
-                    />
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center bg-blue-100 text-blue-600 shrink-0">
-                        <Banknote className="w-4 h-4" />
+                {!codStatus.codGloballyDisabled && (
+                  <div className="flex flex-col w-full h-full relative">
+                    <label className={`h-full w-full relative p-4 rounded-2xl border-2 transition-all flex items-center gap-4 ${paymentMethod === 'COD' ? 'border-[#8B5E3C] bg-[#F8F4EC]/50 cursor-pointer' : 'border-[#E6DFD4] bg-white cursor-pointer hover:border-[#8B5E3C]/50'} ${!codStatus.codEnabled ? '!cursor-not-allowed opacity-100' : ''}`}>
+                      <input 
+                        type="radio" 
+                        name="paymentMethod" 
+                        value="COD" 
+                        checked={paymentMethod === 'COD'} 
+                        onChange={(e) => setPaymentMethod(e.target.value)} 
+                        disabled={!codStatus.codEnabled}
+                        className="w-4 h-4 text-[#8B5E3C] focus:ring-[#8B5E3C] disabled:cursor-not-allowed shrink-0" 
+                      />
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center bg-blue-100 text-blue-600 shrink-0">
+                          <Banknote className="w-4 h-4" />
+                        </div>
+                        <span className="font-bold text-gray-800 leading-tight">Cash on Delivery</span>
                       </div>
-                      <span className="font-bold text-gray-800 leading-tight">Cash on Delivery</span>
-                    </div>
-                  </label>
-                  {!codStatus.codEnabled && codStatus.message && (
-                    <p className="absolute -bottom-5 left-0 text-[11.5px] font-semibold text-red-500 pl-2 whitespace-nowrap">{codStatus.message}</p>
-                  )}
-                </div>
+                    </label>
+                    {!codStatus.codEnabled && codStatus.message && (
+                      <p className="absolute -bottom-5 left-0 text-[11.5px] font-semibold text-red-500 pl-2 whitespace-nowrap">{codStatus.message}</p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 

@@ -47,4 +47,10 @@ export const systemSettingService = {
       method: 'PUT',
       body: JSON.stringify({ walletEnabled }),
     }),
+  getCodConfig: () => request(`${SETTINGS_URL}/cod`),
+  updateCodConfig: (codEnabled) =>
+    request(`${SETTINGS_URL}/cod`, {
+      method: 'PUT',
+      body: JSON.stringify({ codEnabled }),
+    }),
 };

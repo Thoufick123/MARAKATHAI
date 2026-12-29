@@ -48,7 +48,7 @@ const buildPricingSnapshot = ({ pricing = {}, subtotal, discountAmount, fees, sh
     gst_amount: amount(pricing.gst_amount ?? pricing.gstAmount ?? gstAmount),
   };
   const ADVANCE_KEYWORDS = ['advance', 'advance payment', 'cod advance'];
-  const isAdvanceFee = (name) => ADVANCE_KEYWORDS.some(kw => String(name || '').toLowerCase().includes(kw));
+  const isAdvanceFee = (name) => ADVANCE_KEYWORDS.some(kw => String(name || '').toLowerCase().includes(kw)) || String(name || '').trim().toLowerCase() === 'cod';
 
   // Advance-payment is a payment, not an additional charge — exclude it from the order total.
   const billableFees = (Array.isArray(fees) ? fees : []).filter(fee => !isAdvanceFee(fee.name));
@@ -169,6 +169,14 @@ const addOrderItems = async (req, res) => {
 
     if (!orderItems || orderItems.length === 0) {
       return res.status(400).json({ message: 'No order items' });
+    }
+
+    if (paymentMethod === 'COD') {
+      const SystemSetting = require('../models/SystemSetting');
+      const codSetting = await SystemSetting.findOne({ settingKey: 'cod_enabled' });
+      if (codSetting && codSetting.settingValue === false) {
+        return res.status(400).json({ message: 'Cash on Delivery is currently disabled.' });
+      }
     }
 
     // Inline Validation for Shipping Address
