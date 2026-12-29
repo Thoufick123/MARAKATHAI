@@ -184,7 +184,7 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
       .then(res => {
         if (!mounted) return;
         if (res && Array.isArray(res.modules) && res.modules.length > 0) {
-          const filtered = res.modules.filter(m => m.key !== 'users' && m.key !== 'brands' && m.key !== 'reports' && m.key !== 'settings');
+          const filtered = res.modules.filter(m => m.key !== 'users' && m.key !== 'brands' && m.key !== 'reports' && m.key !== 'settings' && m.key !== 'categories');
           // enrich with icons from the frontend ADMIN_MODULES config (backend may not store icons)
           const enriched = filtered.map(m => {
             const local = ADMIN_MODULES.find(a => a.key === m.key);
