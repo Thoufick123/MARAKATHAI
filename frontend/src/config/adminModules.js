@@ -31,11 +31,6 @@ export const ADMIN_MODULES = [
     icon: '🛍️',
   },
   {
-    key: 'categories',
-    label: 'Categories',
-    icon: '🏷️',
-  },
-  {
     key: 'orders',
     label: 'Orders Management',
     icon: '📦',
