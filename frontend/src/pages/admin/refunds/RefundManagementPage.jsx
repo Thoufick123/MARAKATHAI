@@ -259,7 +259,7 @@ export default function RefundManagementPage({ canEdit = true, canDelete = true 
 
   return (
     <div className="flex-1 overflow-y-auto p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="w-full space-y-8">
 
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">

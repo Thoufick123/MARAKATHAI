@@ -369,7 +369,7 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
     };
 
     return (
-        <div className="p-6 max-w-7xl mx-auto space-y-6">
+        <div className="p-4 w-full space-y-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <p className="text-[13px] md:text-sm font-serif text-white mb-1">

@@ -21,6 +21,7 @@ import BulkOrderPage from './pages/BulkOrderPage';
 import GiftAndCardPage from './pages/GiftAndCardPage';
 import CustomizePage from './pages/CustomizePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
+import TermsOfServicePage from './pages/TermsOfServicePage';
 import OAuthCallback from './pages/OAuthCallback';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -762,6 +763,24 @@ export default function App() {
               onNavigate={handleNavigate}
             >
               <PrivacyPolicyPage />
+            </LayoutWithHeader>
+          }
+        />
+
+        {/* Terms of Service Page */}
+        <Route
+          path="/terms-of-service"
+          element={
+            <LayoutWithHeader
+              user={user}
+              cartItems={cartItems}
+              wishlistItems={wishlistItems}
+              onOpenCart={() => setIsCartOpen(true)}
+              onOpenWishlist={() => setIsWishlistOpen(true)}
+              onLogout={handleLogout}
+              onNavigate={handleNavigate}
+            >
+              <TermsOfServicePage />
             </LayoutWithHeader>
           }
         />

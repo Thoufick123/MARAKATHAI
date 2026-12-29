@@ -24,6 +24,9 @@ const footerSchema = new mongoose.Schema({
   mapLatitude: String,
   mapLongitude: String,
   mapLink: String,
+  storeName: String,
+  city: String,
+  address: String,
   columns: {
     type: [footerColumnSchema],
     default: [],
