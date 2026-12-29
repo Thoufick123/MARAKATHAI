@@ -82,7 +82,8 @@ const createStaff = async (req, res) => {
     if (!fullName || fullName.trim().length === 0) {
       return res.status(400).json({ success: false, message: 'Full name is required.' });
     }
-    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+    const trimmedEmail = typeof email === 'string' ? email.trim() : '';
+    if (trimmedEmail && !/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
       return res.status(400).json({ success: false, message: 'A valid email is required.' });
     }
     if (!password || password.length < 8) {
@@ -95,14 +96,16 @@ const createStaff = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Mobile must be a 10-digit number.' });
     }
 
-    const existing = await Staff.findOne({ email: email.toLowerCase() });
-    if (existing) return res.status(400).json({ success: false, message: 'A staff member with this email already exists.' });
+    if (trimmedEmail) {
+      const existing = await Staff.findOne({ email: trimmedEmail.toLowerCase() });
+      if (existing) return res.status(400).json({ success: false, message: 'A staff member with this email already exists.' });
+    }
 
     const defaultPermissions = await getPermissionsForRole(role);
 
     const staff = await Staff.create({
       fullName,
-      email,
+      ...(trimmedEmail ? { email: trimmedEmail } : {}),
       mobile: mobile || '',
       password,
       role,
@@ -128,7 +131,8 @@ const updateStaff = async (req, res) => {
     if (fullName !== undefined && fullName.trim().length === 0) {
       return res.status(400).json({ success: false, message: 'Full name cannot be empty.' });
     }
-    if (email !== undefined && !/^\S+@\S+\.\S+$/.test(email)) {
+    const trimmedUpdateEmail = typeof email === 'string' ? email.trim() : undefined;
+    if (trimmedUpdateEmail && !/^\S+@\S+\.\S+$/.test(trimmedUpdateEmail)) {
       return res.status(400).json({ success: false, message: 'A valid email is required.' });
     }
     if (mobile !== undefined && mobile !== '' && !/^\d{10}$/.test(mobile)) {
@@ -139,7 +143,9 @@ const updateStaff = async (req, res) => {
     if (!staff) return res.status(404).json({ success: false, message: 'Staff not found' });
 
     if (fullName) staff.fullName = fullName;
-    if (email) staff.email = email;
+    if (trimmedUpdateEmail !== undefined) {
+      staff.email = trimmedUpdateEmail ? trimmedUpdateEmail : undefined;
+    }
     if (mobile !== undefined) staff.mobile = mobile;
     if (role && role !== staff.role) {
       staff.role = role;

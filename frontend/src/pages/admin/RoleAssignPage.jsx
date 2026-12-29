@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Plus, SquarePen, Trash2 } from 'lucide-react';
 import { staffAPI } from '../../api/staffService';
 import { roleAPI } from '../../api/roleService';
 import { ADMIN_MODULES } from '../../config/adminModules';
@@ -137,12 +138,28 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
   const [saved, setSaved] = useState(false);
   const visiblePermissionModules = getVisibleModules(permissionModules, currentUserPermissions, isAdmin);
 
-  // Create Role state
+  // Roles List + Create/Edit Role state
+  const [roles, setRoles] = useState([]);
+  const [loadingRoles, setLoadingRoles] = useState(false);
+  const [showRoleForm, setShowRoleForm] = useState(false);
+  const [editingRole, setEditingRole] = useState(null);
   const [roleName, setRoleName] = useState('');
   const [rolePerms, setRolePerms] = useState(initPerms(ADMIN_MODULES));
   const [creatingRole, setCreatingRole] = useState(false);
   const [roleCreated, setRoleCreated] = useState('');
   const [roleError, setRoleError] = useState('');
+
+  const fetchRoles = useCallback(async () => {
+    setLoadingRoles(true);
+    try {
+      const data = await roleAPI.getAll();
+      setRoles(Array.isArray(data) ? data : (data?.roles || []));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingRoles(false);
+    }
+  }, []);
 
   const fetchStaffList = useCallback(async () => {
     try {
@@ -153,7 +170,10 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
     }
   }, []);
 
-  useEffect(() => { fetchStaffList(); }, [fetchStaffList]);
+  useEffect(() => {
+    fetchStaffList();
+    fetchRoles();
+  }, [fetchStaffList, fetchRoles]);
 
   // Fetch permission modules from backend (if available)
   useEffect(() => {
@@ -222,18 +242,58 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
   };
   const roleClearAll = () => setRolePerms(prev => ({ ...prev, ...Object.fromEntries(visiblePermissionModules.map(m => [m.key, { view: false, create: false, edit: false, delete: false }])) }));
 
+  const openAddRoleForm = () => {
+    setEditingRole(null);
+    setRoleName('');
+    setRolePerms(initPerms(permissionModules));
+    setRoleError('');
+    setRoleCreated('');
+    setShowRoleForm(true);
+  };
+
+  const openEditRoleForm = (role) => {
+    setEditingRole(role);
+    setRoleName(role.name || '');
+    setRolePerms(permsToMap(role.permissions || [], permissionModules));
+    setRoleError('');
+    setRoleCreated('');
+    setShowRoleForm(true);
+  };
+
+  const handleDeleteRole = async (role) => {
+    if (!window.confirm(`Are you sure you want to delete role "${role.name}"?`)) return;
+    setRoleError('');
+    setRoleCreated('');
+    try {
+      await roleAPI.delete(role._id);
+      setRoleCreated(`Role "${role.name}" deleted successfully!`);
+      await fetchRoles();
+    } catch (err) {
+      setRoleError(err.message || 'Error deleting role');
+    }
+  };
+
   const handleCreateRole = async () => {
     if (!roleName.trim()) return;
     setCreatingRole(true);
     setRoleError('');
     setRoleCreated('');
     try {
-      await roleAPI.create({ name: roleName.trim(), permissions: mapToPerms(rolePerms) });
-      setRoleCreated(`Role "${roleName.trim()}" created successfully!`);
+      if (editingRole) {
+        await roleAPI.update(editingRole._id, { name: roleName.trim(), permissions: mapToPerms(rolePerms) });
+        setRoleCreated(`Role "${roleName.trim()}" updated successfully!`);
+      } else {
+        await roleAPI.create({ name: roleName.trim(), permissions: mapToPerms(rolePerms) });
+        setRoleCreated(`Role "${roleName.trim()}" created successfully!`);
+      }
       setRoleName('');
+      setEditingRole(null);
       setRolePerms(initPerms(permissionModules));
+      setShowRoleForm(false);
+      await fetchRoles();
+      await fetchStaffList();
     } catch (err) {
-      setRoleError(err.message || 'Error creating role');
+      setRoleError(err.message || `Error ${editingRole ? 'updating' : 'creating'} role`);
     } finally {
       setCreatingRole(false);
     }
@@ -291,136 +351,228 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
           </p>
           <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Role Assign &amp; Permissions</h1>
         </div>
-        <button onClick={onBack} className="admin-btn">
-          ← Back to List
-        </button>
-      </div>
-
-      {/* ── Create Role Card ── */}
-      <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
-        <h2 className="font-bold text-gray-800 text-base mb-5 flex items-center gap-2">
-          <span className="w-7 h-7 flex items-center justify-center text-sm font-bold text-sm font-semibold text-gray-800">+</span>
-          Create Role
-        </h2>
-
-        {/* Role Name Field */}
-        <div className="mb-5">
-          <label className="block text-sm font-semibold text-gray-700 mb-1.5">Role Name <span className="p-1.5 hover: hover: transition-colors text-sm font-semibold text-gray-800">*</span></label>
-          <input
-            type="text"
-            value={roleName}
-            onChange={e => { setRoleName(e.target.value); setRoleCreated(''); setRoleError(''); }}
-            placeholder="Enter Role Name"
-            className="w-full md:w-96 px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C]"
-          />
-        </div>
-
-        {/* Permission Matrix for Create Role */}
-        <div className="mb-5">
-          <h3 className="text-sm font-semibold text-gray-700 mb-3">Permission Matrix</h3>
-          <PermissionTable
-            modules={visiblePermissionModules}
-            permissions={rolePerms}
-            onToggle={toggleRolePerm}
-            onToggleRow={toggleRoleRow}
-            onToggleColumn={toggleRoleColumn}
-            onSelectAll={roleSelectAll}
-            onClearAll={roleClearAll}
-            canToggleAction={(moduleKey, action) => canToggleAction(moduleKey, action, currentUserPermissions, isAdmin)}
-          />
-        </div>
-
-        {/* Feedback messages */}
-        {roleCreated && (
-          <p className="flex items-center gap-1.5 text-sm text-green-600 font-semibold mb-3">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-            {roleCreated}
-          </p>
-        )}
-        {roleError && <p className="p-1.5 text-red-500 hover:text-red-600 hover:bg-red-50 rounded transition-colors">{roleError}</p>}
-
-        {/* Create Button */}
-        <div className="flex justify-end">
-          <button
-            onClick={handleCreateRole}
-            disabled={creatingRole || !roleName.trim()}
-            className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-50 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-            {creatingRole ? 'Creating...' : 'Create Role'}
+        <div className="flex items-center gap-3 flex-wrap">
+          {showRoleForm ? (
+            <button onClick={() => { setShowRoleForm(false); setEditingRole(null); setRoleError(''); }} className="admin-secondary-btn">
+              ← Back to Roles
+            </button>
+          ) : (
+            <button onClick={openAddRoleForm} className="admin-btn">
+              <Plus size={16} /> Add Role
+            </button>
+          )}
+          <button onClick={onBack} className="admin-secondary-btn">
+            ← Back to List
           </button>
         </div>
       </div>
 
-      {/* ── Assign Staff Permissions Card ── */}
-      <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
-        <h2 className="font-bold text-gray-800 text-base mb-5 flex items-center gap-2">
-          <span className="w-7 h-7 flex items-center justify-center text-sm font-bold text-sm font-semibold text-gray-800">👤</span>
-          Assign Staff Permissions
-        </h2>
+      {showRoleForm ? (
+        /* ── Create / Edit Role Card ── */
+        <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
+          <h2 className="font-bold text-gray-800 text-base mb-5 flex items-center gap-2">
+            <span className="w-7 h-7 flex items-center justify-center text-sm font-bold text-gray-800">
+              {editingRole ? <SquarePen size={16} /> : '+'}
+            </span>
+            {editingRole ? `Edit Role: ${editingRole.name}` : 'Create Role'}
+          </h2>
 
-        {/* Staff Selector */}
-        <div className="mb-5">
-          <label className="block text-sm font-semibold text-gray-700 mb-1.5">Select Staff Member <span className="p-1.5 hover: hover: transition-colors text-sm font-semibold text-gray-800">*</span></label>
-          <select
-            value={selectedStaff?._id || ''}
-            onChange={e => {
-              const staff = staffList.find(s => s._id === e.target.value) || null;
-              setSelectedStaff(staff);
-              setSaved(false);
-            }}
-            className="w-full md:w-96 px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C]"
-          >
-            <option value="">Select staff...</option>
-            {staffList.map(s => (
-              <option key={s._id} value={s._id}>{s.fullName} ({s.role || 'No Role'})</option>
-            ))}
-          </select>
-        </div>
+          {/* Role Name Field */}
+          <div className="mb-5">
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Role Name <span className="text-red-500">*</span></label>
+            <input
+              type="text"
+              value={roleName}
+              onChange={e => { setRoleName(e.target.value); setRoleCreated(''); setRoleError(''); }}
+              placeholder="Enter Role Name"
+              className="w-full md:w-96 px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C]"
+            />
+          </div>
 
-        {/* Permission Matrix for Staff */}
-        {selectedStaff && (
+          {/* Permission Matrix for Create/Edit Role */}
           <div className="mb-5">
             <h3 className="text-sm font-semibold text-gray-700 mb-3">Permission Matrix</h3>
-            {loadingPerms ? (
-              <div className="text-center py-6 text-gray-400">Loading permissions...</div>
-            ) : (
-              <PermissionTable
-                modules={visiblePermissionModules}
-                permissions={staffPerms}
-                onToggle={toggleStaffPerm}
-                onToggleRow={toggleStaffRow}
-                onToggleColumn={toggleStaffColumn}
-                onSelectAll={staffSelectAll}
-                onClearAll={staffClearAll}
-                canToggleAction={(moduleKey, action) => canToggleAction(moduleKey, action, currentUserPermissions, isAdmin)}
-              />
-            )}
+            <PermissionTable
+              modules={visiblePermissionModules}
+              permissions={rolePerms}
+              onToggle={toggleRolePerm}
+              onToggleRow={toggleRoleRow}
+              onToggleColumn={toggleRoleColumn}
+              onSelectAll={roleSelectAll}
+              onClearAll={roleClearAll}
+              canToggleAction={(moduleKey, action) => canToggleAction(moduleKey, action, currentUserPermissions, isAdmin)}
+            />
           </div>
-        )}
 
-        {/* Save feedback */}
-        {saved && (
-          <p className="flex items-center gap-1.5 text-sm text-green-600 font-semibold mb-3">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-            Permissions saved successfully!
-          </p>
-        )}
+          {roleError && <p className="p-1.5 text-red-500 text-sm font-medium mb-3">{roleError}</p>}
 
-        {/* Save Button */}
-        {selectedStaff && (
-          <div className="flex justify-end">
+          {/* Save / Create Button */}
+          <div className="flex justify-end gap-3">
             <button
-              onClick={handleSave}
-              disabled={saving}
+              type="button"
+              onClick={() => { setShowRoleForm(false); setEditingRole(null); setRoleError(''); }}
+              className="px-5 py-2.5 rounded-full border border-[#E6DFD4] text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleCreateRole}
+              disabled={creatingRole || !roleName.trim()}
               className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-50 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-colors"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-              {saving ? 'Saving...' : 'Save Permissions'}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+              {creatingRole ? (editingRole ? 'Updating...' : 'Creating...') : (editingRole ? 'Update Role' : 'Create Role')}
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <>
+          {/* ── Role List Card ── */}
+          <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-bold text-gray-800 text-base">Role List</h2>
+              <span className="text-xs font-semibold text-[#8B5E3C] bg-[#F8F4EC] px-3 py-1 rounded-full">
+                {roles.length} {roles.length === 1 ? 'Role' : 'Roles'}
+              </span>
+            </div>
+
+            {roleCreated && (
+              <p className="flex items-center gap-1.5 text-sm text-green-600 font-semibold mb-3">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                {roleCreated}
+              </p>
+            )}
+            {roleError && <p className="p-1.5 text-red-500 text-sm font-medium mb-3">{roleError}</p>}
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border border-[#E6DFD4] rounded-xl overflow-hidden">
+                <thead className="bg-[#F8F4EC] border-b border-[#E6DFD4]">
+                  <tr>
+                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-left">Role Name</th>
+                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-center">Modules Enabled</th>
+                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-center">Created Date</th>
+                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0EAE2]">
+                  {loadingRoles ? (
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-400">Loading roles...</td></tr>
+                  ) : roles.length === 0 ? (
+                    <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-400">No roles created yet. Click "+ Add Role" above to create one.</td></tr>
+                  ) : (
+                    roles.map((role, idx) => {
+                      const enabledCount = (role.permissions || []).filter(p => p.view || p.create || p.edit || p.delete).length;
+                      return (
+                        <tr key={role._id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'}>
+                          <td className="px-6 py-4 font-bold text-[15px] text-gray-800">{role.name}</td>
+                          <td className="px-6 py-4 text-center">
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#F8F4EC] text-[#8B5E3C]">
+                              {enabledCount} {enabledCount === 1 ? 'Module' : 'Modules'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-center text-gray-500">
+                            {role.createdAt ? new Date(role.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
+                          </td>
+                          <td className="px-6 py-4 text-center">
+                            <div className="flex items-center justify-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => openEditRoleForm(role)}
+                                className="text-blue-600 hover:text-blue-700 transition-colors p-1"
+                                title="Edit Role"
+                              >
+                                <SquarePen size={16} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteRole(role)}
+                                className="text-red-500 hover:text-red-700 transition-colors p-1"
+                                title="Delete Role"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* ── Assign Staff Permissions Card ── */}
+          <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
+            <h2 className="font-bold text-gray-800 text-base mb-5 flex items-center gap-2">
+              <span className="w-7 h-7 flex items-center justify-center text-sm font-bold text-gray-800">👤</span>
+              Assign Staff Permissions
+            </h2>
+
+            {/* Staff Selector */}
+            <div className="mb-5">
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Select Staff Member <span className="text-red-500">*</span></label>
+              <select
+                value={selectedStaff?._id || ''}
+                onChange={e => {
+                  const staff = staffList.find(s => s._id === e.target.value) || null;
+                  setSelectedStaff(staff);
+                  setSaved(false);
+                }}
+                className="w-full md:w-96 px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C]"
+              >
+                <option value="">Select staff...</option>
+                {staffList.map(s => (
+                  <option key={s._id} value={s._id}>{s.fullName} ({s.role || 'No Role'})</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Permission Matrix for Staff */}
+            {selectedStaff && (
+              <div className="mb-5">
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">Permission Matrix</h3>
+                {loadingPerms ? (
+                  <div className="text-center py-6 text-gray-400">Loading permissions...</div>
+                ) : (
+                  <PermissionTable
+                    modules={visiblePermissionModules}
+                    permissions={staffPerms}
+                    onToggle={toggleStaffPerm}
+                    onToggleRow={toggleStaffRow}
+                    onToggleColumn={toggleStaffColumn}
+                    onSelectAll={staffSelectAll}
+                    onClearAll={staffClearAll}
+                    canToggleAction={(moduleKey, action) => canToggleAction(moduleKey, action, currentUserPermissions, isAdmin)}
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Save feedback */}
+            {saved && (
+              <p className="flex items-center gap-1.5 text-sm text-green-600 font-semibold mb-3">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                Permissions saved successfully!
+              </p>
+            )}
+
+            {/* Save Button */}
+            {selectedStaff && (
+              <div className="flex justify-end">
+                <button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-50 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                  {saving ? 'Saving...' : 'Save Permissions'}
+                </button>
+              </div>
+            )}
+          </div>
+        </>
+      )}
 
     </div>
   );

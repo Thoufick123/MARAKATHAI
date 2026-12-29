@@ -281,8 +281,9 @@ export default function AddStaffPage({ onBack, onSuccess, editingStaff, currentU
   const validate = () => {
     const e = {};
     if (!form.fullName.trim()) e.fullName = 'Full Name is required.';
-    if (!form.email.trim()) e.email = 'Email is required.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email address.';
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      e.email = 'Enter a valid email address.';
+    }
     if (form.mobile && !/^\d{10}$/.test(form.mobile)) e.mobile = 'Mobile must be a 10-digit number.';
     if (!isEdit && !form.password) e.password = 'Password is required.';
     else if (form.password && form.password.length < 8) e.password = 'Password must contain at least 8 characters.';
@@ -368,7 +369,7 @@ export default function AddStaffPage({ onBack, onSuccess, editingStaff, currentU
                     className={inputClass(errors.fullName)}
                   />
                 </InputField>
-                <InputField label="Email Address" error={errors.email} required>
+                <InputField label="Email Address" error={errors.email}>
                   <input
                     type="email"
                     value={form.email}
