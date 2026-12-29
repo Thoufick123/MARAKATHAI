@@ -1082,9 +1082,14 @@ const getDashboardStats = async (req, res) => {
       value: orderVolumeArray[idx]
     }));
 
+    const totalPaidOrders = orders.length;
+    const totalUnpaidOrders = Math.max(0, totalOrders - totalPaidOrders);
+
     res.json({
       totalRevenue,
       totalOrders,
+      totalPaidOrders,
+      totalUnpaidOrders,
       totalCustomers,
       totalProducts,
       revenueAnalytics,

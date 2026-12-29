@@ -219,6 +219,8 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
   // Stats
   const [totalRevenue, setTotalRevenue] = useState(0);
   const [totalOrders, setTotalOrders] = useState(0);
+  const [totalPaidOrders, setTotalPaidOrders] = useState(0);
+  const [totalUnpaidOrders, setTotalUnpaidOrders] = useState(0);
   const [totalCustomers, setTotalCustomers] = useState(0);
   const [totalProducts, setTotalProducts] = useState(0);
   const [revenueAnalytics, setRevenueAnalytics] = useState([]);
@@ -362,6 +364,8 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
         if (data) {
           setTotalRevenue(data.totalRevenue || 0);
           setTotalOrders(data.totalOrders || 0);
+          setTotalPaidOrders(data.totalPaidOrders || 0);
+          setTotalUnpaidOrders(data.totalUnpaidOrders || 0);
           setTotalCustomers(data.totalCustomers || 0);
           setTotalProducts(data.totalProducts || 0);
           setRevenueAnalytics(data.revenueAnalytics || []);
@@ -1398,11 +1402,7 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
                     <h3 className="text-[14px] font-serif font-bold text-brand-medium uppercase tracking-wider">Total Revenue</h3>
                     <span className="text-brand-medium text-sm">₹</span>
                   </div>
-                  <p className="text-2xl font-bold text-brand-dark mb-4">₹{totalRevenue.toFixed(2)}</p>
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold text-brand-green">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                    Real-time DB sync
-                  </div>
+                  <p className="text-2xl font-bold text-brand-dark">₹{totalRevenue.toFixed(2)}</p>
                 </div>
 
                 <div className="bg-white rounded-2xl p-5 border border-[#E6DFD4] shadow-sm">
@@ -1410,10 +1410,17 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
                     <h3 className="text-[14px] font-serif font-bold text-brand-medium uppercase tracking-wider">Total Orders</h3>
                     <svg className="w-4 h-4 text-brand-medium" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                   </div>
-                  <p className="text-2xl font-bold text-brand-dark mb-4">{totalOrders}</p>
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold text-brand-green">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                    Real-time DB sync
+                  <p className="text-2xl font-bold text-brand-dark mb-3">{totalOrders}</p>
+                  <div className="flex items-center gap-5 pt-2 border-t border-[#F0EAE2]">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Paid</p>
+                      <p className="text-sm font-bold text-emerald-600">{totalPaidOrders}</p>
+                    </div>
+                    <div className="h-6 w-px bg-[#E6DFD4]" />
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Unpaid</p>
+                      <p className="text-sm font-bold text-orange-500">{totalUnpaidOrders}</p>
+                    </div>
                   </div>
                 </div>
 
@@ -1422,11 +1429,7 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
                     <h3 className="text-[14px] font-serif font-bold text-brand-medium uppercase tracking-wider">Total Customers</h3>
                     <svg className="w-4 h-4 text-brand-medium" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                   </div>
-                  <p className="text-2xl font-bold text-brand-dark mb-4">{totalCustomers}</p>
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold text-brand-green">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                    Real-time DB sync
-                  </div>
+                  <p className="text-2xl font-bold text-brand-dark">{totalCustomers}</p>
                 </div>
 
                 <div className="bg-white rounded-2xl p-5 border border-[#E6DFD4] shadow-sm">
@@ -1434,11 +1437,7 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
                     <h3 className="text-[14px] font-serif font-bold text-brand-medium uppercase tracking-wider">Total Products</h3>
                     <svg className="w-4 h-4 text-brand-medium" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
                   </div>
-                  <p className="text-2xl font-bold text-brand-dark mb-4">{totalProducts}</p>
-                  <div className="flex items-center gap-1.5 text-[10px] font-bold text-brand-green">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                    Real-time DB sync
-                  </div>
+                  <p className="text-2xl font-bold text-brand-dark">{totalProducts}</p>
                 </div>
               </div>
 
