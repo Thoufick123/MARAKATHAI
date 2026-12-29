@@ -287,6 +287,32 @@ export default function GiftAndCardPage({ onNavigate, onAddToCart }) {
   };
 
 
+  const getGiftWrapFee = (product, cfg) => {
+    if (!cfg) return 0;
+    const primaryVariant = Array.isArray(product?.variants)
+      ? product.variants.find(v => v.isPrimary) || product.variants[0]
+      : null;
+    const volFromDims =
+      (Number(product?.dimensions?.length || primaryVariant?.length || 0) *
+        Number(product?.dimensions?.width || primaryVariant?.width || 0) *
+        Number(product?.dimensions?.height || primaryVariant?.height || 0)) || 0;
+    const volume = Number(product?.volume || primaryVariant?.volume || volFromDims || 0);
+
+    const rules = Array.isArray(cfg.boxRules) ? cfg.boxRules : [];
+    if (rules.length > 0) {
+      const matched = rules.find(r => Number(r.minVolume) <= volume && volume <= Number(r.maxVolume));
+      if (matched) return Number(matched.fee) || 0;
+
+      const highest = rules.reduce((max, r) => (Number(r.maxVolume) > Number(max.maxVolume) ? r : max), rules[0]);
+      if (highest && volume > Number(highest.maxVolume) && Number(highest.maxVolume) > 0) {
+        return (Number(highest.fee) || 0) * Math.ceil(volume / Number(highest.maxVolume));
+      }
+      return Number(highest?.fee) || 0;
+    }
+
+    return Number(cfg.giftWrapFee) || 0;
+  };
+
   const handleDateSelect = (dStr) => {
     // Prevent selecting today's date based on user request
     const today = new Date();
@@ -482,8 +508,8 @@ export default function GiftAndCardPage({ onNavigate, onAddToCart }) {
                           <div>
                             <p className="text-sm font-bold text-gray-900 flex items-center">
                               Gift Wrapper
-                              {sp.giftPrefs?.isGiftWrapper && config?.giftWrapFee > 0 && (
-                                <span className="ml-2 text-[10px] text-[#A66C1C] bg-white px-2 py-0.5 rounded-full border border-[#EFE6DB]">+₹{config.giftWrapFee}</span>
+                              {sp.giftPrefs?.isGiftWrapper && getGiftWrapFee(sp, config) > 0 && (
+                                <span className="ml-2 text-[10px] text-[#A66C1C] bg-white px-2 py-0.5 rounded-full border border-[#EFE6DB]">+₹{getGiftWrapFee(sp, config)}</span>
                               )}
                             </p>
                             <p className="text-xs text-gray-500 mt-0.5">Premium wrapping & box</p>
@@ -588,7 +614,7 @@ export default function GiftAndCardPage({ onNavigate, onAddToCart }) {
                   ₹{(
                     selectedProducts.reduce((sum, sp) => {
                       const basePrice = sp.salePrice || sp.discountPrice || sp.price || 0;
-                      const wrapFee = (sp.giftPrefs?.isGiftWrapper && config?.giftWrapFee) ? config.giftWrapFee : 0;
+                      const wrapFee = sp.giftPrefs?.isGiftWrapper ? getGiftWrapFee(sp, config) : 0;
                       return sum + basePrice + wrapFee;
                     }, 0)
                   ).toLocaleString()}

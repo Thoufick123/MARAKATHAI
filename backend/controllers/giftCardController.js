@@ -6,11 +6,12 @@ const Order = require('../models/Order');
 // Get config
 exports.getConfig = async (req, res) => {
   try {
-    let config = await GiftCardConfig.findOne();
+    let config = await GiftCardConfig.findOne().lean();
     if (!config) {
-      config = await GiftCardConfig.create({});
+      config = (await GiftCardConfig.create({})).toObject();
     }
-    res.json(config);
+    const boxRules = await GiftBoxRule.find({ isActive: true }).sort({ minVolume: 1 }).lean();
+    res.json({ ...config, boxRules });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
