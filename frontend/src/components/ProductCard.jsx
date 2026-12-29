@@ -96,7 +96,7 @@ export default function ProductCard({ product, viewMode = 'grid', onNavigate, on
       whileHover="hover"
       animate="rest"
       onClick={() => onNavigate(`/product/${product._id}`)}
-      className={`group cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#E6DFD4] shadow-sm hover:shadow-md transition-shadow flex ${viewMode === 'list' ? 'flex-row h-auto' : 'flex-col h-auto w-full max-w-[420px] mx-auto'}`}
+      className={`group cursor-pointer bg-white rounded-2xl overflow-hidden border border-[#E6DFD4] shadow-sm hover:shadow-md transition-shadow flex ${viewMode === 'list' ? 'flex-row h-auto' : 'flex-col h-auto w-full'}`}
     >
       <div className={`relative overflow-hidden shrink-0 bg-white ${viewMode === 'list' ? 'w-[140px] sm:w-[320px] aspect-square sm:aspect-[4/3]' : 'aspect-[4/5] md:aspect-[4/3]'}`}>
         {pricing.hasDiscount && (
@@ -109,7 +109,7 @@ export default function ProductCard({ product, viewMode = 'grid', onNavigate, on
           <motion.img
             src={imgSrc}
             alt={product.name}
-            className="w-full h-full object-contain"
+            className="w-full h-full object-cover"
             variants={{ rest: { scale: 1 }, hover: { scale: 1.05 } }}
             transition={{ duration: 0.3 }}
             onError={(e) => {

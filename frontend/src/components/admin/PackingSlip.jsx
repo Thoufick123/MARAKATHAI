@@ -29,6 +29,10 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                         background: white !important;
                     }
                     .packing-slip-page {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        margin: 0 !important;
+                        padding: 8mm 2mm 4mm 2mm !important;
                         page-break-after: always;
                         page-break-inside: avoid;
                     }
@@ -39,16 +43,18 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                 .packing-slip-page {
                     width: 100%;
                     max-width: 210mm;
-                    min-height: 297mm;
-                    padding: 10mm 5mm;
+                    padding: 12mm 6mm 6mm 6mm;
                     box-sizing: border-box;
                     background: white;
                     color: black;
                     font-family: Arial, sans-serif;
-                    font-size: 18px;
-                    line-height: 1.4;
+                    font-size: 20px;
+                    line-height: 1.45;
                     margin: 0 auto;
                     page-break-after: always;
+                }
+                .packing-slip-page span {
+                    font-size: inherit;
                 }
                 .packing-slip-page:last-child {
                     page-break-after: auto;
@@ -96,9 +102,9 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                 }
                 table.ps-table th, table.ps-table td {
                     border: 1.5pt solid #000 !important;
-                    padding: 2.5mm 2mm;
+                    padding: 3mm 2.5mm;
                     text-align: left;
-                    font-size: 16px;
+                    font-size: 19px;
                 }
                 table.ps-table th {
                     font-weight: bold;
@@ -124,23 +130,23 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
 
 
                         {/* Top Section: Address & Courier */}
-                        <div className="ps-flex ps-border" style={{ marginTop: '30mm' }}>
+                        <div className="ps-flex ps-border" style={{ marginTop: '0' }}>
                             {/* Left Side: Address */}
                             <div className="ps-border-r" style={{ flex: '1', width: '50%', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                                <div className="ps-bold ps-border-b" style={{ padding: '2mm', fontSize: '22px' }}>Ship to Address</div>
-                                <div style={{ padding: '2mm', flex: 1, overflowWrap: 'break-word', wordWrap: 'break-word', wordBreak: 'normal' }}>
-                                    <div className="ps-bold" style={{ fontSize: '22px' }}>{name}</div>
+                                <div className="ps-bold ps-border-b" style={{ padding: '2.5mm', fontSize: '24px' }}>Ship to Address</div>
+                                <div style={{ padding: '2.5mm', flex: 1, overflowWrap: 'break-word', wordWrap: 'break-word', wordBreak: 'normal' }}>
+                                    <div className="ps-bold" style={{ fontSize: '24px' }}>{name}</div>
                                     <div style={{ marginTop: '2mm', fontSize: '22px' }}>{address.address}</div>
                                     {(address.city || address.state || address.pinCode) && (
                                         <div style={{ fontSize: '22px' }}>
                                             {[address.city, address.state, address.pinCode].filter(Boolean).join(', ')}
                                         </div>
                                     )}
-                                    {(address.phone || order.phoneNo) && <div style={{ fontSize: '20 px' }}>Ph: {address.phone || order.phoneNo}</div>}
+                                    {(address.phone || order.phoneNo) && <div style={{ fontSize: '22px', marginTop: '1mm' }}>Ph: {address.phone || order.phoneNo}</div>}
                                 </div>
 
-                                <div className="ps-border-t" style={{ padding: '2mm', fontSize: '22px' }}>
-                                    <div className="ps-bold" style={{ fontSize: '22px' }}>If undelivered, return to:</div>
+                                <div className="ps-border-t" style={{ padding: '2.5mm', fontSize: '22px' }}>
+                                    <div className="ps-bold" style={{ fontSize: '24px' }}>If undelivered, return to:</div>
                                     <div>Marakathai Warehouse</div>
                                     <div>Sengathurai Road,Kadampadi,</div>
                                     <div>Sulur Maingate, Coimbatore,</div>
@@ -150,7 +156,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
 
                             {/* Right Side: Courier & Barcode */}
                             <div style={{ flex: '1', width: '50%', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                                <div className="ps-black-bg ps-p-1 ps-text-center ps-bold" style={{ fontSize: '24px', padding: '3mm' }}>
+                                <div className="ps-black-bg ps-p-1 ps-text-center ps-bold" style={{ fontSize: '26px', padding: '3mm' }}>
                                     {isCOD ? `COD: Collect ₹${(order.balanceAmount ?? order.totalPrice ?? 0).toFixed(2)}` : 'PREPAID: Do Not Collect'}
                                 </div>
                                 <div className="ps-p-1" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '3mm' }}>
@@ -228,7 +234,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                             </table>
                         </div>
 
-                        <div className="ps-text-center ps-bold" style={{ fontSize: '18px', marginTop: '6mm', color: '#333' }}>
+                        <div className="ps-text-center ps-bold" style={{ fontSize: '22px', marginTop: '6mm', color: '#333' }}>
                             மரக்கதையை தேர்ந்தெடுத்ததற்கு நன்றி....! ❤️
                         </div>
                     </div>

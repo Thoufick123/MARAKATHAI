@@ -20,12 +20,21 @@ export default function DeviceViewport({ children, mode }) {
       head.innerHTML = '';
       body.innerHTML = '';
 
+      // Ensure relative stylesheet/asset URLs resolve inside about:blank iframe
+      const base = doc.createElement('base');
+      base.href = `${window.location.origin}/`;
+      head.appendChild(base);
+
       // Copy all styles from parent to iframe
       const parentHead = document.head || document.querySelector('head');
       if (parentHead && typeof parentHead.querySelectorAll === 'function') {
         const styles = parentHead.querySelectorAll('style, link[rel="stylesheet"]');
         styles.forEach(style => {
-          head.appendChild(style.cloneNode(true));
+          const clone = style.cloneNode(true);
+          if (clone.tagName === 'LINK' && style.href) {
+            clone.href = style.href;
+          }
+          head.appendChild(clone);
         });
       }
 
