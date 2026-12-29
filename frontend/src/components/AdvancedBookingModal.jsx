@@ -1,9 +1,22 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { advancedBookingService } from '../api/advancedBookingService';
+import useAddressStore from '../store/useAddressStore';
+import { authService } from '../api/authService';
 import toast from 'react-hot-toast';
 
-export default function AdvancedBookingModal({ isOpen, onClose, product, selectedVariants }) {
+const formatAddressText = (addr) => {
+  if (!addr) return '';
+  const cityState = [addr.city, addr.state].filter(Boolean).join(', ');
+  const main = [addr.address, addr.landmark ? `Landmark: ${addr.landmark}` : '', cityState]
+    .filter(Boolean)
+    .join(', ');
+  return addr.pinCode ? `${main} - ${addr.pinCode}` : main;
+};
+
+export default function AdvancedBookingModal({ isOpen, onClose, product, selectedVariants, pricing }) {
+  const { addresses, fetchAddresses } = useAddressStore();
+  const [selectedAddressId, setSelectedAddressId] = useState('');
   const [formData, setFormData] = useState({
     quantity: 1,
     customerName: '',
@@ -13,10 +26,56 @@ export default function AdvancedBookingModal({ isOpen, onClose, product, selecte
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
+  const applyAddressToForm = (addr, currentUser) => {
+    const rawPhone = addr?.phone || currentUser?.phone || '';
+    const cleanPhone = String(rawPhone).replace(/\D/g, '').slice(0, 10);
+    setFormData(prev => ({
+      ...prev,
+      customerName: addr?.fullName || currentUser?.name || prev.customerName || '',
+      phoneNo: cleanPhone || prev.phoneNo || '',
+      address: addr ? formatAddressText(addr) : (prev.address || ''),
+    }));
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    const loadUserAndAddresses = async () => {
+      const currentUser = authService.getCurrentUser();
+      if (!authService.isAuthenticated()) {
+        if (currentUser && active) applyAddressToForm(null, currentUser);
+        return;
+      }
+      const fetched = await fetchAddresses();
+      if (!active) return;
+      const list = Array.isArray(fetched) ? fetched : useAddressStore.getState().addresses;
+      const defaultAddr = list.find(a => a.isDefault) || list[0] || null;
+      setSelectedAddressId(defaultAddr?._id || '');
+      applyAddressToForm(defaultAddr, currentUser);
+    };
+    loadUserAndAddresses();
+    return () => { active = false; };
+  }, [isOpen, fetchAddresses]);
+
   if (!isOpen) return null;
 
+  const handleAddressSelect = (e) => {
+    const id = e.target.value;
+    setSelectedAddressId(id);
+    const currentUser = authService.getCurrentUser();
+    const chosen = addresses.find(a => a._id === id) || null;
+    applyAddressToForm(chosen, currentUser);
+    setErrors(prev => ({ ...prev, customerName: null, phoneNo: null, address: null }));
+  };
+
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    let { value } = e.target;
+    if (name === 'phoneNo') {
+      value = value.replace(/\D/g, '').slice(0, 10);
+    } else if (name === 'quantity') {
+      value = value.replace(/\D/g, '');
+    }
     setFormData(prev => ({ ...prev, [name]: value }));
     // Clear error for this field
     if (errors[name]) {
@@ -29,15 +88,21 @@ export default function AdvancedBookingModal({ isOpen, onClose, product, selecte
     if (!formData.customerName.trim()) newErrors.customerName = 'Name is required';
     if (!formData.phoneNo.trim()) {
       newErrors.phoneNo = 'Phone number is required';
-    } else if (!/^\d{10,15}$/.test(formData.phoneNo.replace(/\D/g, ''))) {
-      newErrors.phoneNo = 'Please enter a valid phone number';
+    } else if (!/^\d{10}$/.test(formData.phoneNo.trim())) {
+      newErrors.phoneNo = 'Please enter a valid 10-digit phone number';
     }
     if (!formData.address.trim()) newErrors.address = 'Address is required';
-    if (formData.quantity < 1) newErrors.quantity = 'Quantity must be at least 1';
+    const qty = parseInt(formData.quantity, 10);
+    if (!qty || qty < 1) newErrors.quantity = 'Quantity must be at least 1';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
+  const effectivePrice = pricing?.salePrice ?? (Number(product?.discountPrice) > 0 ? Number(product.discountPrice) : Number(product?.price || 0));
+  const originalPrice = pricing?.listPrice ?? Number(product?.price || 0);
+  const hasDiscount = pricing?.hasDiscount ?? (effectivePrice > 0 && originalPrice > effectivePrice);
+  const discountPercent = pricing?.discountPercent ?? (hasDiscount ? Math.round((1 - effectivePrice / originalPrice) * 100) : 0);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,7 +116,7 @@ export default function AdvancedBookingModal({ isOpen, onClose, product, selecte
         subCategory: product.subCategory?.name || '',
         productName: product.name,
         productImage: typeof product.images?.[0] === 'string' ? product.images[0] : (product.images?.[0]?.url || product.images?.[0]?.image || ''),
-        price: product.price,
+        price: effectivePrice,
         variants: selectedVariants,
         quantity: parseInt(formData.quantity, 10),
         customerName: formData.customerName,
@@ -113,7 +178,15 @@ export default function AdvancedBookingModal({ isOpen, onClose, product, selecte
                 {product.category?.name || 'Category'} {product.subCategory?.name && `> ${product.subCategory.name}`}
               </p>
               <h4 className="text-base font-bold text-[#141225] line-clamp-1 mb-1">{product.name}</h4>
-              <p className="text-lg font-black text-[#A7632E]">₹{product.price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="text-lg font-black text-[#A7632E]">₹{effectivePrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</p>
+                {hasDiscount && (
+                  <>
+                    <span className="text-sm text-[#8A817C] line-through">₹{originalPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{discountPercent}% OFF</span>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
@@ -131,14 +204,30 @@ export default function AdvancedBookingModal({ isOpen, onClose, product, selecte
 
           {/* Booking Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
+            {addresses.length > 0 && (
+              <div>
+                <label className="block text-sm font-bold text-[#4A403B] mb-1.5">Saved Shipping Address</label>
+                <select
+                  value={selectedAddressId}
+                  onChange={handleAddressSelect}
+                  className="w-full rounded-[10px] border border-[#E9DED3] bg-white px-4 py-3 text-sm text-[#141225] focus:border-[#9A6031] focus:outline-none focus:ring-1 focus:ring-[#9A6031]"
+                >
+                  {addresses.map((addr) => (
+                    <option key={addr._id} value={addr._id}>
+                      {addr.label ? `${addr.label} — ` : ''}{addr.fullName} ({addr.city}, {addr.pinCode}){addr.isDefault ? ' [Default]' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label className="block text-sm font-bold text-[#4A403B] mb-1.5">Quantity <span className="text-red-500">*</span></label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 name="quantity"
                 value={formData.quantity}
                 onChange={handleInputChange}
-                min="1"
                 placeholder="Enter quantity"
                 className={`w-full rounded-[10px] border ${errors.quantity ? 'border-red-300 focus:border-red-500' : 'border-[#E9DED3] focus:border-[#9A6031]'} px-4 py-3 text-sm text-[#141225] bg-white placeholder:text-[#A9A09B] focus:outline-none focus:ring-1 focus:ring-[#9A6031] transition-colors`}
               />
@@ -162,10 +251,13 @@ export default function AdvancedBookingModal({ isOpen, onClose, product, selecte
               <label className="block text-sm font-bold text-[#4A403B] mb-1.5">Phone Number <span className="text-red-500">*</span></label>
               <input
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
+                pattern="\d{10}"
                 name="phoneNo"
                 value={formData.phoneNo}
                 onChange={handleInputChange}
-                placeholder="Enter your mobile number"
+                placeholder="10-digit mobile number"
                 className={`w-full rounded-[10px] border ${errors.phoneNo ? 'border-red-300 focus:border-red-500' : 'border-[#E9DED3] focus:border-[#9A6031]'} px-4 py-3 text-sm text-[#141225] bg-white placeholder:text-[#A9A09B] focus:outline-none focus:ring-1 focus:ring-[#9A6031] transition-colors`}
               />
               {errors.phoneNo && <p className="text-xs text-red-500 mt-1">{errors.phoneNo}</p>}

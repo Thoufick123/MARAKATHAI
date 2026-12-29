@@ -6,6 +6,14 @@ exports.createBooking = async (req, res) => {
     try {
         const { product, category, subCategory, productName, productImage, price, variants, quantity, customerName, phoneNo, address } = req.body;
 
+        if (!/^\d{10}$/.test(String(phoneNo || '').trim())) {
+            return res.status(400).json({ success: false, message: 'A valid 10-digit phone number is required' });
+        }
+        const parsedQty = Number(quantity);
+        if (!Number.isInteger(parsedQty) || parsedQty < 1) {
+            return res.status(400).json({ success: false, message: 'Quantity must be at least 1' });
+        }
+
         const counter = await Counter.findByIdAndUpdate(
             { _id: 'advancedBookingId' },
             { $inc: { seq: 1 } },
