@@ -986,6 +986,7 @@ export default function ProductDetails({ product: initialProduct, user, onNaviga
             onClose={() => setIsAdvancedBookingOpen(false)}
             product={product}
             selectedVariants={selectedAttributeValues}
+            pricing={pricing}
           />
 
           {/* --- TABS MOVED TO BOTTOM --- */}
