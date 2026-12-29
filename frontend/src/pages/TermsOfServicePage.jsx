@@ -1,9 +1,23 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { cmsService } from '../api/cmsService';
 
 export default function TermsOfServicePage() {
   const navigate = useNavigate();
+  const [footerData, setFooterData] = useState(null);
+
+  useEffect(() => {
+    cmsService.getFooter()
+      .then((res) => {
+        if (res.data) setFooterData(res.data);
+      })
+      .catch(console.error);
+  }, []);
+
+  const supportEmail = footerData?.email || 'marakathaisupport@gmail.com';
+  const supportPhone = footerData?.phone || '9500904638';
+  const storeAddress = footerData?.address || '6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu';
 
   return (
     <section className="bg-[#FDF9F1] min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans text-[#141225]">
@@ -36,7 +50,7 @@ export default function TermsOfServicePage() {
               1. Seller and scope
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-[#3D3531]">
-              These terms apply when you use marakathai.com or buy a product from Marakathai. The seller is Marakathai, trading as Marakathai, at 6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu. Contact customer care at marakathaisupport@gmail.com or 9500904638.
+              These terms apply when you use marakathai.com or buy a product from Marakathai. The seller is Marakathai, trading as Marakathai, at {storeAddress}. Contact customer care at {supportEmail} or {supportPhone}.
             </p>
           </section>
 
@@ -79,7 +93,7 @@ export default function TermsOfServicePage() {
               5. Shipping and delivery
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-[#3D3531]">
-              We deliver to serviceable PIN codes across India. Our usual dispatch time is 2–3 business days after order confirmation. See the Shipping page for delivery estimates. If a parcel is delayed, missing or delivered to the wrong address, contact 9500904638 with your order number.
+              We deliver to serviceable PIN codes across India. Our usual dispatch time is 2–3 business days after order confirmation. See the Shipping page for delivery estimates. If a parcel is delayed, missing or delivered to the wrong address, contact {supportPhone} with your order number.
             </p>
           </section>
 
@@ -120,11 +134,11 @@ export default function TermsOfServicePage() {
             <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6DFD4] p-4 sm:p-5 text-sm sm:text-base text-[#3D3531] space-y-1.5">
               <p><span className="font-semibold text-[#141225]">Grievance officer:</span> Thoufick Manager</p>
               <p>
-                <span className="font-semibold text-[#141225]">Email:</span> marakathaisupport@gmail.com
+                <span className="font-semibold text-[#141225]">Email:</span> {supportEmail}
                 <span className="mx-3 text-[#C8B9A0]">|</span>
-                <span className="font-semibold text-[#141225]">Phone:</span> 9500904638
+                <span className="font-semibold text-[#141225]">Phone:</span> {supportPhone}
               </p>
-              <p><span className="font-semibold text-[#141225]">Postal address:</span> 6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu</p>
+              <p><span className="font-semibold text-[#141225]">Postal address:</span> {storeAddress}</p>
             </div>
             <p className="text-sm sm:text-base leading-relaxed text-[#3D3531]">
               Include your order number if available and describe the issue. We will acknowledge a consumer complaint within 48 hours and address it within one month of receipt.

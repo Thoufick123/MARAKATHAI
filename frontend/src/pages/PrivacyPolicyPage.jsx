@@ -1,9 +1,23 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { cmsService } from '../api/cmsService';
 
 export default function PrivacyPolicyPage() {
   const navigate = useNavigate();
+  const [footerData, setFooterData] = useState(null);
+
+  useEffect(() => {
+    cmsService.getFooter()
+      .then((res) => {
+        if (res.data) setFooterData(res.data);
+      })
+      .catch(console.error);
+  }, []);
+
+  const supportEmail = footerData?.email || 'marakathaisupport@gmail.com';
+  const supportPhone = footerData?.phone || '9500904638';
+  const storeAddress = footerData?.address || '6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu';
 
   return (
     <section className="bg-[#FDF9F1] min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans text-[#141225]">
@@ -36,7 +50,7 @@ export default function PrivacyPolicyPage() {
               1. Who handles your information
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-[#3D3531]">
-              Marakathai is operated by Marakathai at 6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu. This policy explains how we handle personal information when you visit marakathai.com, place an order, post a review or contact us.
+              Marakathai is operated by Marakathai at {storeAddress}. This policy explains how we handle personal information when you visit marakathai.com, place an order, post a review or contact us.
             </p>
           </section>
 
@@ -116,7 +130,7 @@ export default function PrivacyPolicyPage() {
               7. Your choices and children’s privacy
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-[#3D3531]">
-              Contact WhatsApp number (9500904638) or Email (marakathaisupport@gmail.com) to ask what personal information we hold about you, correct details, request deletion or withdraw consent. We may ask for enough information to verify your identity. If the law requires us to retain a record, we will explain what we must keep.
+              Contact WhatsApp number ({supportPhone}) or Email ({supportEmail}) to ask what personal information we hold about you, correct details, request deletion or withdraw consent. We may ask for enough information to verify your identity. If the law requires us to retain a record, we will explain what we must keep.
             </p>
             <p className="text-sm sm:text-base leading-relaxed text-[#3D3531]">
               Our products are for children. Accounts, checkout and support channels are intended for adult shoppers. Please avoid including a child’s name, school, address or photo in public reviews. Contact us if you believe a child has submitted personal information.
@@ -131,11 +145,11 @@ export default function PrivacyPolicyPage() {
             <div className="bg-[#FAF7F2] rounded-2xl border border-[#E6DFD4] p-4 sm:p-5 text-sm sm:text-base text-[#3D3531] space-y-1.5">
               <p><span className="font-semibold text-[#141225]">Grievance officer:</span> Thoufick Manager</p>
               <p>
-                <span className="font-semibold text-[#141225]">Email:</span> marakathaisupport@gmail.com
+                <span className="font-semibold text-[#141225]">Email:</span> {supportEmail}
                 <span className="mx-3 text-[#C8B9A0]">|</span>
-                <span className="font-semibold text-[#141225]">Phone:</span> 9500904638
+                <span className="font-semibold text-[#141225]">Phone:</span> {supportPhone}
               </p>
-              <p><span className="font-semibold text-[#141225]">Postal address:</span> 6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu</p>
+              <p><span className="font-semibold text-[#141225]">Postal address:</span> {storeAddress}</p>
             </div>
             <p className="text-sm sm:text-base leading-relaxed text-[#3D3531]">
               We will publish revisions on this page with their effective date. Where a new use requires your consent, we will ask before using your information for that purpose.

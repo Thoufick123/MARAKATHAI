@@ -712,7 +712,7 @@ export default function ProductDetails({ product: initialProduct, user, onNaviga
             </button>
           </div>
 
-          <div className="grid gap-6 lg:gap-8 lg:grid-cols-[1.25fr_1fr] items-start">
+          <div className="grid gap-6 lg:gap-8 lg:grid-cols-[1fr_1.1fr] items-start">
 
             {/* LEFT COLUMN: IMAGES */}
             <ProductGallery

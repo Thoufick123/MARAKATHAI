@@ -44,16 +44,16 @@ const ProductImageZoom = ({ src, alt }) => {
   return (
     <div className="relative w-full h-full flex items-center justify-center bg-white rounded-[2rem]">
       {/* Mobile view (no zoom) */}
-      <img src={src} alt={alt} className="w-full h-auto max-h-[500px] object-contain md:hidden rounded-none sm:rounded-[2rem]" onError={(e) => { e.target.style.display = 'none'; }} />
+      <img src={src} alt={alt} className="w-full h-[360px] sm:h-[440px] object-cover md:hidden rounded-none sm:rounded-[2rem]" onError={(e) => { e.target.style.display = 'none'; }} />
 
       {/* Desktop view (with zoom) */}
       <div
-        className="hidden md:block relative w-full h-full cursor-crosshair group rounded-[2rem] overflow-hidden"
+        className="hidden md:block relative w-full h-[460px] lg:h-[540px] cursor-crosshair group rounded-[2rem] overflow-hidden"
         onMouseEnter={() => setShowZoom(true)}
         onMouseLeave={() => setShowZoom(false)}
         onMouseMove={handleMouseMove}
       >
-        <img ref={imgRef} src={src} alt={alt} className="w-full h-auto max-h-[440px] object-contain rounded-[2rem]" onError={(e) => { e.target.style.display = 'none'; }} />
+        <img ref={imgRef} src={src} alt={alt} className="w-full h-full object-cover rounded-[2rem]" onError={(e) => { e.target.style.display = 'none'; }} />
 
         {showZoom && (
           <div
@@ -116,7 +116,7 @@ export default function ProductGallery({ images, productName, pricing, selectedI
               <img
                 src={src}
                 alt={`${productName} view ${index + 1}`}
-                className="w-full h-full object-contain rounded-[14px]"
+                className="w-full h-full object-cover rounded-[14px]"
                 onError={(e) => { e.target.style.display = 'none'; }}
               />
             </button>

@@ -696,7 +696,7 @@ export default function OrdersPage({ canView = true, canEdit = true, canDelete =
             </div>
             <div className="flex-1 overflow-y-auto p-6 bg-gray-50 flex flex-col items-center gap-6">
               {/* Render a visual preview of what will be printed */}
-              <div className="bg-white shadow-sm border border-gray-200 pointer-events-none origin-top my-10">
+              <div className="bg-white shadow-sm border border-gray-200 pointer-events-none origin-top w-full max-w-[210mm]">
                 <PackingSlip
                   orders={selectedIds.length > 0 ? orders.filter(o => selectedIds.includes(o._id)) : filteredOrders}
                 />
