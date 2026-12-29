@@ -171,6 +171,14 @@ const addOrderItems = async (req, res) => {
       return res.status(400).json({ message: 'No order items' });
     }
 
+    if (paymentMethod === 'COD') {
+      const SystemSetting = require('../models/SystemSetting');
+      const codSetting = await SystemSetting.findOne({ settingKey: 'cod_enabled' });
+      if (codSetting && codSetting.settingValue === false) {
+        return res.status(400).json({ message: 'Cash on Delivery is currently disabled.' });
+      }
+    }
+
     // Inline Validation for Shipping Address
     if (!shippingAddress || !shippingAddress.address || !shippingAddress.city || !shippingAddress.state || !shippingAddress.pinCode) {
       return res.status(400).json({ message: 'Complete shipping address is required (address, city, state, pinCode)' });

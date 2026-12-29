@@ -2,6 +2,8 @@ import { ActiveBadge, RequestBadge, OrderBadge } from '../../../components/admin
 import React, { useState, useEffect, useMemo } from 'react';
 import { Edit3, Trash2, Download, Plus, RefreshCw, Package , SquarePen } from 'lucide-react';
 import { feeAPI } from '../../../api/feeService';
+import { systemSettingService } from '../../../api/systemSettingService';
+import toast from 'react-hot-toast';
 import Pagination from '../../../components/common/Pagination';
 import { downloadExcelFile } from '../../../utils/exportUtils';
 import ProductFeeRulesPage from './ProductFeeRulesPage';
@@ -20,6 +22,8 @@ export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, c
   const [categories, setCategories] = useState([]);
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [showGlobalFees, setShowGlobalFees] = useState(false);
+  const [codEnabled, setCodEnabled] = useState(true);
+  const [codToggleLoading, setCodToggleLoading] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -35,12 +39,14 @@ export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, c
   const loadData = async () => {
     try {
       setLoading(true);
-      const [feesData, catsData] = await Promise.all([
+      const [feesData, catsData, codRes] = await Promise.all([
         feeAPI.getAllFees(),
-        feeAPI.getFeeCategories()
+        feeAPI.getFeeCategories(),
+        systemSettingService.getCodConfig().catch(() => ({ codEnabled: true })),
       ]);
       setFees(feesData || []);
       setCategories(catsData || []);
+      setCodEnabled(codRes?.codEnabled !== false);
 
       // Extract unique payment methods
       if (feesData && feesData.length > 0) {
@@ -66,6 +72,21 @@ export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, c
       fee.active ? 'Active' : 'Inactive',
     ]);
     downloadExcelFile('fees', header, rows);
+  };
+
+  const handleToggleCod = async () => {
+    if (codToggleLoading) return;
+    const nextValue = !codEnabled;
+    try {
+      setCodToggleLoading(true);
+      const res = await systemSettingService.updateCodConfig(nextValue);
+      setCodEnabled(res?.codEnabled !== false);
+      toast.success(`Cash on Delivery ${nextValue ? 'enabled' : 'disabled'}`);
+    } catch (err) {
+      toast.error(err.message || 'Failed to update COD setting');
+    } finally {
+      setCodToggleLoading(false);
+    }
   };
 
   const handleToggleStatus = async (fee) => {
@@ -167,7 +188,35 @@ export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, c
           </p>
           <h2 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Fee List</h2>
         </div>
-        <div className="flex justify-end gap-3 mb-4 flex-wrap">
+        <div className="flex justify-end gap-3 mb-4 flex-wrap items-center">
+          {(canEdit || isAdmin) && (
+            <button
+              type="button"
+              onClick={handleToggleCod}
+              disabled={codToggleLoading}
+              aria-pressed={codEnabled}
+              className={`flex items-center gap-2.5 px-4 py-2 rounded-full border text-sm font-semibold transition-all shadow-sm ${
+                codEnabled
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                  : 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
+              } ${codToggleLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+              title="Toggle Cash on Delivery availability on customer checkout"
+            >
+              <span>COD</span>
+              <span
+                className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                  codEnabled ? 'bg-emerald-600' : 'bg-gray-400'
+                }`}
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                    codEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                  }`}
+                />
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider">{codEnabled ? 'ON' : 'OFF'}</span>
+            </button>
+          )}
           <button onClick={loadData} className="admin-secondary-btn">
             <RefreshCw size={16} /> Refresh
           </button>

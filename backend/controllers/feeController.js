@@ -314,6 +314,16 @@ exports.createPaymentMethod = async (req, res) => {
 
 exports.checkCodAvailability = async (req, res) => {
   try {
+    const SystemSetting = require('../models/SystemSetting');
+    const codSetting = await SystemSetting.findOne({ settingKey: 'cod_enabled' });
+    if (codSetting && codSetting.settingValue === false) {
+      return res.status(200).json({
+        codEnabled: false,
+        codGloballyDisabled: true,
+        message: 'Cash on Delivery is currently disabled.',
+      });
+    }
+
     const cartTotal = Number(req.query.cartTotal || 0);
 
     // Find first active COD fee that has min or max order amount configured
