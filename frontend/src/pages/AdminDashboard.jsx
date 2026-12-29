@@ -1332,12 +1332,12 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
       </aside>
 
       {/* ── MAIN CONTENT ── */}
-      <main className="flex-1 overflow-y-auto p-8">
-        <div className="max-w-6xl mx-auto">
+      <main className="flex-1 overflow-y-auto p-6">
+        <div className="w-full">
 
           {/* TAB 1: DASHBOARD OVERVIEW */}
           {canAccessDashboard && currentTab === 'dashboard' && (
-            <div className="flex-1 overflow-y-auto p-8">
+            <div className="w-full">
               {/* Header Row */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div>

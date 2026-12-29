@@ -350,7 +350,7 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
     };
 
     return (
-        <div className="p-6 max-w-7xl mx-auto space-y-6">
+        <div className="p-4 w-full space-y-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>

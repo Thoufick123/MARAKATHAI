@@ -36,7 +36,7 @@ export default function Footer() {
       title: 'Policies',
       links: [
         { label: 'Privacy Policy', url: '/privacy-policy' },
-        { label: 'Terms of Service', url: '#' },
+        { label: 'Terms of Service', url: '/terms-of-service' },
         { label: 'Cookie Policy', url: '#' },
       ]
     }
@@ -60,7 +60,7 @@ export default function Footer() {
                 <img src={getImageSrc(footerData.logo)} alt="Logo" className="fluid-logo object-contain h-auto max-h-12 brightness-0 invert" />
               )}
             </h3>
-            <p className="text-xs text-white/60 leading-relaxed max-w-xs">
+            <p className="text-xs text-white/60 leading-relaxed max-w-sm whitespace-pre-wrap">
               {footerData?.description || 'Crafting heirloom quality toys from sustainable forests for a cleaner tomorrow and more creative today.'}
             </p>
             <div className="flex gap-4 pt-2">
@@ -115,26 +115,50 @@ export default function Footer() {
             <React.Fragment>
               <div className="hidden md:block w-px bg-white/15 self-stretch mx-0" />
               <div className="block md:hidden h-px bg-white/15 mx-6 my-2" />
-              <div className="flex-1 space-y-4 px-6 py-4 md:py-0">
+              <div className="flex-1 space-y-3 px-6 py-4 md:py-0">
                 <h4 className="text-[10px] font-bold text-white uppercase tracking-widest">Find Us</h4>
-                {footerData.mapIframe ? (
-                  <div 
-                    className="w-full h-32 rounded-xl overflow-hidden border border-white/15 [&>iframe]:w-full [&>iframe]:h-full shadow-inner"
-                    dangerouslySetInnerHTML={{ __html: footerData.mapIframe }}
-                  />
-                ) : (footerData.mapLatitude && footerData.mapLongitude) ? (
-                  <iframe 
-                    src={`https://maps.google.com/maps?q=${footerData.mapLatitude},${footerData.mapLongitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`} 
-                    className="w-full h-32 rounded-xl overflow-hidden border border-white/15 shadow-inner"
-                    title="Find Us"
-                  />
-                ) : null}
-                {(footerData.mapLink || footerData.mapLatitude) && (
-                  <a href={footerData.mapLink || `https://maps.google.com/?q=${footerData.mapLatitude},${footerData.mapLongitude}`} target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/60 hover:text-white transition-colors inline-flex items-center gap-1.5 mt-2">
-                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    Open in Google Maps
-                  </a>
-                )}
+                <div className="bg-white rounded-xl overflow-hidden shadow-md border border-white/15">
+                  <div className="relative w-full h-40 bg-gray-100">
+                    {footerData.mapIframe ? (
+                      <div
+                        className="w-full h-full [&>iframe]:w-full [&>iframe]:h-full [&>iframe]:border-0"
+                        dangerouslySetInnerHTML={{ __html: footerData.mapIframe }}
+                      />
+                    ) : (footerData.mapLatitude && footerData.mapLongitude) ? (
+                      <iframe
+                        src={`https://maps.google.com/maps?q=${footerData.mapLatitude},${footerData.mapLongitude}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                        className="w-full h-full border-0"
+                        title="Find Us"
+                      />
+                    ) : null}
+                    {(footerData.mapLink || footerData.mapLatitude) && (
+                      <a
+                        href={footerData.mapLink || `https://maps.google.com/?q=${footerData.mapLatitude},${footerData.mapLongitude}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute top-3 left-3 z-10 bg-white text-[#1A73E8] text-xs font-semibold px-3 py-1.5 rounded-md shadow-md inline-flex items-center gap-1.5 hover:bg-gray-50 transition-colors"
+                      >
+                        Maps
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                  <div className="p-4 space-y-1 text-left">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[#5C2E0E]">{footerData.storeName || 'MARAKATHAI'}</p>
+                    <p className="text-xs font-semibold text-[#6D625C]">{footerData.city || 'Coimbatore'}</p>
+                    <p className="text-xs text-[#6D625C] leading-relaxed whitespace-pre-wrap">
+                      {footerData.address || '6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu'}
+                    </p>
+                    <div className="flex items-center gap-1.5 text-xs text-[#6D625C] pt-1">
+                      <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                      </svg>
+                      <span>{footerData.phone || '9500904638'}</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </React.Fragment>
           )}

@@ -321,7 +321,7 @@ export default function CustomerManagementPage({ canEdit = true, canDelete = tru
   /* ── List View ──────────────────────────── */
   return (
     <div className="bg-transparent min-h-screen">
-      <div className="max-w-7xl mx-auto px-6 py-10">
+      <div className="w-full px-4 py-6">
 
         {/* Header */}
         <div className="mb-4 text-sm font-medium text-white">

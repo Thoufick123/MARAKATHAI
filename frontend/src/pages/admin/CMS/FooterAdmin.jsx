@@ -51,7 +51,8 @@ export default function FooterAdmin({ canCreate, canEdit, canDelete }) {
   const [form, setForm] = useState({
     logo: '', description: '', email: '', phone: '',
     facebook: '', instagram: '', youtube: '', twitter: '', copyright: '', columns: [],
-    mapIframe: '', mapLatitude: '', mapLongitude: '', mapLink: ''
+    mapIframe: '', mapLatitude: '', mapLongitude: '', mapLink: '',
+    storeName: '', city: '', address: ''
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -65,7 +66,9 @@ export default function FooterAdmin({ canCreate, canEdit, canDelete }) {
         youtube: res.data.youtube || '', twitter: res.data.twitter || '', 
         copyright: res.data.copyright || '', columns: res.data.columns || [],
         mapIframe: res.data.mapIframe || '', mapLatitude: res.data.mapLatitude || '',
-        mapLongitude: res.data.mapLongitude || '', mapLink: res.data.mapLink || ''
+        mapLongitude: res.data.mapLongitude || '', mapLink: res.data.mapLink || '',
+        storeName: res.data.storeName || '', city: res.data.city || '',
+        address: res.data.address || ''
       });
     }).catch(console.error).finally(() => setLoading(false));
   }, []);
@@ -98,8 +101,9 @@ export default function FooterAdmin({ canCreate, canEdit, canDelete }) {
           <LogoUploader value={form.logo} onChange={(v) => setForm(f => ({ ...f, logo: v }))} />
           <div>
             <label className="text-xs font-semibold text-brand-medium uppercase tracking-wider block mb-1">Description</label>
-            <textarea rows={3} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-              placeholder="Brief description of your brand..." className="w-full border border-[#E6DFD4] rounded-lg px-3 py-2 text-sm resize-none" />
+            <textarea rows={6} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+              placeholder="Brief description of your brand..." className="w-full min-h-[140px] border border-[#E6DFD4] rounded-lg px-4 py-3 text-sm leading-relaxed resize-y whitespace-pre-wrap" />
+            <p className="text-[11px] text-brand-medium/70 mt-1">Line breaks (Enter) and spacing are preserved on the storefront footer.</p>
           </div>
           {field('Copyright Text', 'copyright', '© 2025 WoodenToys. All rights reserved.')}
         </div>
@@ -121,6 +125,11 @@ export default function FooterAdmin({ canCreate, canEdit, canDelete }) {
               {field('Longitude', 'mapLongitude', 'e.g. 80.2707')}
             </div>
             {field('Google Maps Link', 'mapLink', 'https://maps.google.com/...')}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {field('Store Name', 'storeName', 'e.g. MARAKATHAI')}
+              {field('City', 'city', 'e.g. Coimbatore')}
+            </div>
+            {field('Store Address', 'address', '6/202A, 1A Sengathurai Road, Kadampadi, Sulur, Tamil Nadu')}
             
             {(form.mapIframe || (form.mapLatitude && form.mapLongitude) || form.mapLink) && (
               <div className="mt-2">
