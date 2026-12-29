@@ -275,7 +275,7 @@ export default function Header({
         }}
       >
         {/* ── DESKTOP ROW 1: Logo | Wide Search Bar | Icon + Label Buttons ── */}
-        <div className="hidden lg:flex container flex-row items-center justify-between gap-6 py-2">
+        <div className="hidden lg:flex container px-6 xl:px-8 flex-row items-center justify-between gap-6 py-2">
 
           {/* Logo */}
           <button
@@ -300,7 +300,7 @@ export default function Header({
           </button>
 
           {/* Wide Persistent Search Bar */}
-          <div className="relative flex-1 max-w-2xl mx-auto">
+          <div className="relative flex-1 max-w-3xl mx-auto">
             <div className="flex items-center rounded-lg border border-[#E6D9CE] bg-[#FAF4EF] px-4 py-1.5 gap-3 focus-within:border-[#B1621D] transition-colors">
               <input
                 type="text"
@@ -453,7 +453,7 @@ export default function Header({
 
         {/* ── DESKTOP ROW 2: Nav Links ── */}
         <div className="hidden lg:block border-t border-[#F1E8E0]">
-          <nav className="mx-auto flex max-w-[1500px] items-center justify-between px-10 w-full relative">
+          <nav className="mx-auto flex items-center justify-between px-6 xl:px-8 w-full relative">
             {navItems.length > 0 ? (
               <>
                 <div className="flex items-center flex-1 justify-start">

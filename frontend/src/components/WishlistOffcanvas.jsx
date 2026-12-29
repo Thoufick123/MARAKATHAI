@@ -166,17 +166,17 @@ export default function WishlistOffcanvas({ isOpen, onClose, wishlistItems, onRe
                         </span>
                       </div>
 
-                      <div className="flex items-start justify-between mt-3">
+                      <div className="flex items-center justify-between gap-2 mt-3">
                         {/* Qty Selector */}
-                        <div className="flex items-center bg-white rounded-lg border border-[#E9E2D8] h-9 shadow-sm px-1">
+                        <div className="flex items-center bg-white rounded-lg border border-[#E9E2D8] h-9 shadow-sm px-0.5 shrink-0">
                           <button
                             onClick={() => qty > 1 && updateQuantity(index, qty - 1)}
-                            className="w-10 h-full flex items-center justify-center text-[#7C6A5A] hover:text-[#3F2B1F] transition-colors disabled:opacity-30"
+                            className="w-8 h-full flex items-center justify-center text-[#7C6A5A] hover:text-[#3F2B1F] transition-colors disabled:opacity-30"
                             disabled={qty <= 1}
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>
-                          <span className="w-8 text-center text-xs font-bold text-[#3F2B1F]">{qty}</span>
+                          <span className="w-6 text-center text-xs font-bold text-[#3F2B1F]">{qty}</span>
                           <button
                             onClick={() => {
                               if (qty >= maxAllowedQty) {
@@ -186,19 +186,19 @@ export default function WishlistOffcanvas({ isOpen, onClose, wishlistItems, onRe
                               }
                             }}
                             disabled={qty >= maxAllowedQty || maxAllowedQty === 0}
-                            className="w-10 h-full flex items-center justify-center text-[#7C6A5A] hover:text-[#3F2B1F] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="w-8 h-full flex items-center justify-center text-[#7C6A5A] hover:text-[#3F2B1F] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
                         {/* Action buttons */}
-                        <div className="flex flex-col items-end gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => onMoveToCart(item, index)}
-                            className="flex items-center gap-1.5 bg-[#b1621d] hover:bg-[#8f4e17] text-white px-4 py-2 rounded-lg transition-colors shadow-sm"
+                            className="h-9 flex items-center justify-center gap-1.5 bg-[#b1621d] hover:bg-[#8f4e17] text-white px-3 rounded-lg transition-colors shadow-sm whitespace-nowrap"
                           >
-                            <BsBagHeartFill className="w-3.5 h-3.5" />
+                            <BsBagHeartFill className="w-3.5 h-3.5 shrink-0" />
                             <span className="text-xs font-bold tracking-wide">Move to Cart</span>
                           </button>
                         </div>

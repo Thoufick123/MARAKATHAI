@@ -518,8 +518,8 @@ export default function ProductReviewSection({ product, user }) {
      RENDER
   ────────────────────────────────── */
   return (
-    <div className="py-4 lg:py-6 px-4">
-      <div className="max-w-7xl mx-auto space-y-2">
+    <div className="py-4 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto space-y-2">
         <div className="bg-[#FAF7F2] rounded-xl border border-[#E9DED3] p-2 md:p-3 shadow-sm mt-2">
           {/* Header */}
           <div className="flex items-center justify-between mb-2 px-2 pt-1">

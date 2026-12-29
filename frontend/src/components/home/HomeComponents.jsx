@@ -171,7 +171,7 @@ export function HomeReviews({ context = {} }) {
                   </div>
                 )}
                 
-                <div className={showArrows ? "px-20" : ""}>
+                <div className={showArrows ? "px-10 md:px-12" : ""}>
                   <div className={`grid gap-6 ${
                     mobileCols === 2 ? 'grid-cols-2' : mobileCols === 3 ? 'grid-cols-3' : mobileCols === 4 ? 'grid-cols-4' : 'grid-cols-1'
                   } md:grid-cols-2 ${
@@ -215,7 +215,7 @@ export function HomeReviews({ context = {} }) {
                 )}
 
                 {/* Slider */}
-                <div className={showArrows ? "px-20" : ""}>
+                <div className={showArrows ? "px-10 md:px-12" : ""}>
                   {isFade ? (
                     <Swiper
                       modules={swiperModules()}
@@ -673,7 +673,7 @@ function ProductGridBlock({ grid, onNavigate, onAddToCart, onAddToWishlist, user
             )}
           </motion.div>
 
-          <div className="relative px-4 md:px-14 mt-4">
+          <div className="relative px-0 md:px-6 mt-4">
             <style>{`
               .custom-pagination-${grid._id} { position: relative; margin-top: 2rem; display: flex; justify-content: center; gap: 12px; }
               .custom-pagination-${grid._id} .swiper-pagination-bullet { width: 16px; height: 16px; background: #fff; border: 1px solid #999; opacity: 1; transition: all 0.2s; border-radius: 50%; cursor: pointer; }
@@ -935,7 +935,7 @@ function CategoriesGridBlock({ grid, onNavigate }) {
             )}
           </motion.div>
 
-          <div className="relative md:px-14 mt-4">
+          <div className="relative md:px-6 mt-4">
             <style>{`
               .cat-pagination-${grid._id} { position: relative; margin-top: 2rem; display: flex; justify-content: center; gap: 12px; }
               .cat-pagination-${grid._id} .swiper-pagination-bullet { width: 16px; height: 16px; background: #fff; border: 1px solid #999; opacity: 1; transition: all 0.2s; border-radius: 50%; cursor: pointer; }

@@ -7,7 +7,7 @@ export default function PrivacyPolicyPage() {
 
   return (
     <section className="bg-[#FDF9F1] min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans text-[#141225]">
-      <div className="max-w-4xl mx-auto">
+      <div className="container mx-auto">
         <button
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-2 text-sm font-medium text-[#5C2E0E]/80 hover:text-[#5C2E0E] transition-colors mb-6"
