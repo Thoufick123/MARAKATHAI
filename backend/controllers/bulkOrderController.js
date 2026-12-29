@@ -1,5 +1,47 @@
 const mongoose = require('mongoose');
 const BulkOrder = require('../models/BulkOrder');
+const ProductVariant = require('../models/ProductVariant');
+
+const attachVariantImagesToOrders = async (orders = []) => {
+  const missingProductIds = [
+    ...new Set(
+      orders
+        .filter(
+          (o) =>
+            o.product &&
+            (!Array.isArray(o.product.images) || o.product.images.length === 0) &&
+            !o.product.image
+        )
+        .map((o) => String(o.product._id))
+    ),
+  ];
+
+  if (missingProductIds.length === 0) return orders;
+
+  const variants = await ProductVariant.find({ product: { $in: missingProductIds } })
+    .select('product images isPrimary')
+    .lean();
+
+  const imageMap = {};
+  for (const v of variants) {
+    if (!Array.isArray(v.images) || v.images.length === 0) continue;
+    const pid = String(v.product);
+    if (!imageMap[pid] || v.isPrimary) {
+      imageMap[pid] = v.images;
+    }
+  }
+
+  for (const order of orders) {
+    if (order.product && (!Array.isArray(order.product.images) || order.product.images.length === 0)) {
+      const pid = String(order.product._id);
+      if (imageMap[pid]) {
+        order.product.images = imageMap[pid];
+      }
+    }
+  }
+
+  return orders;
+};
 
 // ── @desc    Create a bulk order request
 // ── @route   POST /api/bulk-orders
@@ -71,6 +113,8 @@ exports.getAllBulkOrders = async (req, res) => {
         .lean(),
     ]);
 
+    await attachVariantImagesToOrders(orders);
+
     res.status(200).json({
       success: true,
       data: orders,
@@ -102,6 +146,8 @@ exports.getMyBulkOrders = async (req, res) => {
       })
       .sort({ createdAt: -1 })
       .lean();
+
+    await attachVariantImagesToOrders(orders);
 
     res.status(200).json({ success: true, data: orders });
   } catch (error) {
