@@ -44,6 +44,46 @@ const createRole = async (req, res) => {
   }
 };
 
+// @desc    Update a role and sync its permissions to staff with that role
+// @route   PUT /api/roles/:id
+// @access  Private/Admin
+const updateRole = async (req, res) => {
+  try {
+    const { name, permissions } = req.body;
+    if (!name || !String(name).trim()) {
+      return res.status(400).json({ message: 'Role name is required' });
+    }
+
+    const role = await Role.findById(req.params.id);
+    if (!role) {
+      return res.status(404).json({ message: 'Role not found' });
+    }
+
+    const trimmedName = String(name).trim();
+    const duplicate = await Role.findOne({ name: trimmedName, _id: { $ne: req.params.id } });
+    if (duplicate) {
+      return res.status(400).json({ message: 'Role already exists' });
+    }
+
+    const previousName = role.name;
+    role.name = trimmedName;
+    if (Array.isArray(permissions)) {
+      role.permissions = permissions;
+    }
+    await role.save();
+
+    const staffUpdate = { role: trimmedName };
+    if (Array.isArray(permissions)) {
+      staffUpdate.permissions = permissions;
+    }
+    await Staff.updateMany({ role: previousName }, { $set: staffUpdate });
+
+    res.json(role);
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error updating role' });
+  }
+};
+
 // @desc    Delete a role
 // @route   DELETE /api/roles/:id
 // @access  Private/Admin
@@ -66,5 +106,6 @@ const deleteRole = async (req, res) => {
 module.exports = {
   getRoles,
   createRole,
+  updateRole,
   deleteRole,
 };

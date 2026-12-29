@@ -18,7 +18,7 @@ const permissionSchema = new mongoose.Schema({
 
 const staffSchema = new mongoose.Schema({
   fullName: { type: String, required: true, trim: true },
-  email:    { type: String, required: true, unique: true, trim: true, lowercase: true },
+  email:    { type: String, required: false, unique: true, sparse: true, trim: true, lowercase: true },
   mobile:   { type: String, trim: true, default: '' },
   password: { type: String, required: true },
   role: {
