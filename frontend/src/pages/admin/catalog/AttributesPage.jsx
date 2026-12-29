@@ -666,7 +666,7 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                                         </label>
                                     </div>
                                 </div>
-                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 border-t border-[#F0EAE2] pt-5 mt-5">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 border-t border-[#F0EAE2] pt-5 mt-5">
                                     {['isRequired:Required', 'isSearchable:Searchable', 'isFilterable:Filterable', 'isVariant:Is Variant', 'visibleOnProduct:Product Form', 'visibleOnWebsite:Website Visible'].map(flag => {
                                         const [key, label] = flag.split(':');
                                         return (

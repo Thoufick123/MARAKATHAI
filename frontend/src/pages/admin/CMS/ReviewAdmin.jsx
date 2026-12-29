@@ -138,7 +138,7 @@ export default function ReviewAdmin({ canCreate, canEdit, canDelete }) {
       </div>
 
       {/* ── Section 1: Animation Config ── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E6DFD4] p-6 space-y-5 max-w-2xl">
+      <div className="bg-white rounded-2xl shadow-sm border border-[#E6DFD4] p-6 space-y-5 w-full">
         <h3 className="text-sm font-bold text-brand-dark uppercase tracking-wider">Animation Settings</h3>
 
         <div>

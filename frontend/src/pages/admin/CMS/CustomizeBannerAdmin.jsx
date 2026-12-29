@@ -48,7 +48,7 @@ export default function CustomizeBannerAdmin({ canCreate, canEdit, canDelete }) 
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
+      <form onSubmit={handleSubmit} className="space-y-6 w-full">
         <ImageUploader
           label="Background Image"
           images={data.image ? [typeof data.image === 'string' ? { url: data.image } : data.image] : []}
