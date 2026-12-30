@@ -247,7 +247,7 @@ export default function OrdersPage({ canView = true, canEdit = true, canDelete =
   const exportOrdersExcel = () => {
     const header = ['Order ID', 'Customer', 'Status', 'Payment Method', 'Total', 'Shipping Name', 'Created At'];
     const rows = orders.map(order => ({
-      'Order ID': order._id,
+      'Order ID': formatOrderId(order),
       'Customer': order.user?.name || order.shippingAddress?.fullName || '',
       'Status': order.status || '',
       'Payment Method': order.paymentMethod || '',

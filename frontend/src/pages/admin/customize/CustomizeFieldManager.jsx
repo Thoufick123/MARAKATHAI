@@ -1,7 +1,8 @@
 import { ActiveBadge, RequestBadge, OrderBadge, TypeBadge } from '../../../components/admin/CommonComponents';
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
-import { Plus, Trash2, Settings, X, PlusCircle, Trash, RefreshCw, Edit, Eye } from 'lucide-react';
+import { Plus, Trash2, Settings, X, PlusCircle, Trash, RefreshCw, Edit, Eye, Download } from 'lucide-react';
+import { downloadExcelFile } from '../../../utils/exportUtils';
 import ViewRecordModal from '../../../components/admin/ViewRecordModal';
 import { customizeService } from '../../../api/customizeService';
 import ConfirmDialog from '../../../components/admin/ConfirmDialog';
@@ -401,6 +402,21 @@ export default function CustomizeFieldManager({ canCreate = true, canEdit = true
           >
             <RefreshCw size={18} className={`text-[#8B5E3C] ${isRefreshing ? 'animate-spin' : ''}`} />
             REFRESH
+          </button>
+          <button
+            onClick={() => {
+              const header = ['Label', 'Type', 'Required', 'Options'];
+              const rows = fields.map((f) => [
+                f.label || '',
+                f.type || '',
+                f.isRequired ? 'Required' : 'Optional',
+                Array.isArray(f.options) ? f.options.join(', ') : '',
+              ]);
+              downloadExcelFile('customize_fields', header, rows);
+            }}
+            className="admin-export-btn"
+          >
+            <Download size={16} /> Export Excel
           </button>
           {canCreate && (
             <button

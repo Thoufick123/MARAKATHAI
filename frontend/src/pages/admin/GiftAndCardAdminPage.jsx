@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { adminService } from '../../api/adminService';
 import { toast } from 'react-hot-toast';
 import CustomCalendar from '../../components/CustomCalendar';
-import { Eye, EyeOff, X, Edit2, ToggleLeft, ToggleRight, Trash2, SquarePen, Trash, RefreshCw } from 'lucide-react';
+import { Eye, EyeOff, X, Edit2, ToggleLeft, ToggleRight, Trash2, SquarePen, Trash, RefreshCw, Download } from 'lucide-react';
+import { downloadExcelFile } from '../../utils/exportUtils';
 import { getImageSrc } from '../../utils/imageUtils';
 import { ActiveBadge, RequestBadge, OrderBadge, StatusBadge } from '../../components/admin/CommonComponents';
 import { formatDeliveryDate, getDeliveryDate } from '../../utils/deliveryDate';
@@ -250,18 +251,57 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
           </p>
           <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">{pageTitle}</h1>
         </div>
-        <button
-          onClick={async () => {
-            setIsRefreshing(true);
-            await fetchData();
-            setIsRefreshing(false);
-          }}
-          disabled={isRefreshing}
-          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-[#E6DFD4] rounded-full text-[#8B5E3C] text-sm font-bold shadow-sm hover:bg-[#FAF4EF] transition-colors disabled:opacity-60 disabled:cursor-not-allowed self-start md:self-auto"
-        >
-          <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
-          REFRESH
-        </button>
+        <div className="flex items-center gap-3 self-start md:self-auto">
+          <button
+            onClick={async () => {
+              setIsRefreshing(true);
+              await fetchData();
+              setIsRefreshing(false);
+            }}
+            disabled={isRefreshing}
+            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-[#E6DFD4] rounded-full text-[#8B5E3C] text-sm font-bold shadow-sm hover:bg-[#FAF4EF] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
+            REFRESH
+          </button>
+          <button
+            onClick={() => {
+              if (activeTab === 'orders') {
+                const header = ['Order ID', 'Customer', 'Order Date', 'Delivery Date', 'Status'];
+                const rows = orders.map((order) => [
+                  formatOrderId(order),
+                  order.user?.name || order.user?.fullName || order.shippingAddress?.fullName || 'N/A',
+                  formatDate(order.createdAt),
+                  formatDeliveryDate(getDeliveryDate(order)),
+                  order.status || '',
+                ]);
+                downloadExcelFile('gift_orders', header, rows);
+              } else if (activeTab === 'messages') {
+                const header = ['Name', 'Email', 'Message', 'Created At'];
+                const rows = messages.map((m) => [
+                  m.name || m.user?.name || '',
+                  m.email || m.user?.email || '',
+                  (m.message || m.text || '').replace(/\r?\n+/g, ' '),
+                  m.createdAt ? formatDate(m.createdAt) : '',
+                ]);
+                downloadExcelFile('gift_messages', header, rows);
+              } else {
+                const header = ['Min Volume (cm³)', 'Max Volume (cm³)', 'Box Size', 'Fee (₹)', 'Status'];
+                const rows = giftBoxRules.map((r) => [
+                  r.minVolume,
+                  r.maxVolume,
+                  r.boxSize || '',
+                  r.fee,
+                  r.isActive !== false ? 'Active' : 'Inactive',
+                ]);
+                downloadExcelFile('gift_box_rules', header, rows);
+              }
+            }}
+            className="admin-export-btn"
+          >
+            <Download size={16} /> Export Excel
+          </button>
+        </div>
       </div>
 
 

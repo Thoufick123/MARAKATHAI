@@ -212,9 +212,8 @@ export const CategoriesPage = ({ canCreate = true, canEdit = true, canDelete = t
   };
 
   const exportCategoriesExcel = () => {
-    const header = ['Category ID', 'Name', 'Slug', 'Active', 'Display Order', 'Created At'];
+    const header = ['Name', 'Slug', 'Active', 'Display Order', 'Created At'];
     const rows = categories.map(cat => ({
-      'Category ID': cat._id,
       'Name': cat.name || '',
       'Slug': cat.slug || '',
       'Active': cat.isActive ? 'Yes' : 'No',

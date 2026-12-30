@@ -2,7 +2,8 @@ import { ActiveBadge, RequestBadge, OrderBadge } from '../../../components/admin
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../../api/adminService';
 import { toast } from 'react-hot-toast';
-import { SquarePen, ToggleLeft, ToggleRight, Trash2, X, Eye, EyeOff } from 'lucide-react';
+import { SquarePen, ToggleLeft, ToggleRight, Trash2, X, Eye, EyeOff, Download } from 'lucide-react';
+import { downloadExcelFile } from '../../../utils/exportUtils';
 import useCartStore from '../../../store/useCartStore';
 import ConfirmDialog from '../../../components/admin/ConfirmDialog';
 
@@ -217,6 +218,21 @@ export default function ProductFeeRulesPage({ canCreate, canEdit, canDelete }) {
           </p>
           <h2 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Dynamic Product Fee Rules</h2>
         </div>
+        <button
+          onClick={() => {
+            const header = ['Min Volume (cm³)', 'Max Volume (cm³)', 'Product Fee (₹)', 'Status'];
+            const rows = rules.map((r) => [
+              r.minVolume,
+              r.maxVolume,
+              r.productFee,
+              r.isActive !== false ? 'Active' : 'Inactive',
+            ]);
+            downloadExcelFile('product_fee_rules', header, rows);
+          }}
+          className="admin-export-btn"
+        >
+          <Download size={16} /> Export Excel
+        </button>
       </div>
 
         {canCreate && (

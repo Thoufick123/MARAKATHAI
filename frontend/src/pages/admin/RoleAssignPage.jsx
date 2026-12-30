@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Plus, SquarePen, Trash2, Eye, RefreshCw } from 'lucide-react';
+import { Plus, SquarePen, Trash2, Eye, RefreshCw, Download } from 'lucide-react';
+import { downloadExcelFile } from '../../utils/exportUtils';
 import ViewRecordModal from '../../components/admin/ViewRecordModal';
 import { StatusBadge } from '../../components/admin/CommonComponents';
 import BulkActions from '../../components/admin/BulkActions';
@@ -377,6 +378,20 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
     fetchRoles();
   };
 
+  const exportRolesExcel = () => {
+    const header = ['Role Name', 'Modules Enabled', 'Status', 'Created Date'];
+    const rows = filteredRoles.map((role) => {
+      const enabledCount = (role.permissions || []).filter(p => p.view || p.create || p.edit || p.delete).length;
+      return [
+        role.name || '',
+        enabledCount,
+        role.isActive !== false ? 'Active' : 'Inactive',
+        role.createdAt ? new Date(role.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-',
+      ];
+    });
+    downloadExcelFile('roles', header, rows);
+  };
+
   const confirmDeleteRole = async () => {
     if (!deleteTarget) return;
     setRoleError('');
@@ -475,6 +490,9 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
             <>
               <button onClick={handleRefresh} className="admin-secondary-btn">
                 <RefreshCw size={16} /> Refresh
+              </button>
+              <button onClick={exportRolesExcel} className="admin-export-btn">
+                <Download size={16} /> Export Excel
               </button>
               <button onClick={openAddRoleForm} className="admin-btn shadow-sm">
                 <Plus size={16} /> Add Role

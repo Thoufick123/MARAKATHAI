@@ -228,9 +228,8 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
     };
 
     const exportAttributesExcel = () => {
-        const header = ['Attribute ID', 'Name', 'Code', 'Category', 'SubCategory', 'Type', 'Required', 'Searchable', 'Filterable', 'Active', 'Created At'];
+        const header = ['Name', 'Code', 'Category', 'SubCategory', 'Type', 'Required', 'Searchable', 'Filterable', 'Active', 'Created At'];
         const rows = attributes.map(attr => ({
-            'Attribute ID': attr._id,
             'Name': attr.name || '',
             'Code': attr.code || '',
             'Category': attr.category?.name || attr.category || '',

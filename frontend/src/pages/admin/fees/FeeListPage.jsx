@@ -64,15 +64,25 @@ export default function FeeListPage({ onNavigate, onEditFee, canCreate = true, c
 
   const exportFeesExcel = () => {
     const header = ['Fee Name', 'Category', 'Fee Type', 'Payment Method', 'State', 'Weight Limits / Amount', 'Status'];
-    const rows = fees.map((fee) => [
-      fee.feeName || '',
-      fee.feeCategory?.name || '',
-      fee.feeType || '',
-      fee.paymentMethod || '',
-      fee.state || 'All States',
-      fee.feeType === 'Fixed Amount' ? `₹${fee.amount}` : `₹${fee.amount} per kg`,
-      fee.active ? 'Active' : 'Inactive',
-    ]);
+    const rows = fees.map((fee) => {
+      const states = (Array.isArray(fee.applicationState) ? fee.applicationState : [fee.applicationState]).filter(Boolean);
+      const stateStr = states.length > 0 ? states.join(', ') : 'All States';
+      const weightAmountStr = fee.weightSlabs && fee.weightSlabs.length > 0
+        ? fee.weightSlabs
+            .map(slab => `${slab.minWeight}-${slab.maxWeight}kg: ${fee.feeType === 'Fixed Amount' ? '₹' : ''}${slab.feeValue}${fee.feeType === 'Percentage' ? '%' : ''}`)
+            .join(', ')
+        : `${fee.feeType === 'Fixed Amount' ? '₹' : ''}${fee.flatFeeValue !== undefined ? fee.flatFeeValue : 'Not Set'}${fee.feeType === 'Percentage' ? '%' : ''}`;
+
+      return [
+        fee.feeName || '',
+        fee.feeCategory?.name || '',
+        fee.feeType || '',
+        fee.paymentMethod || 'Both (COD & CashFree)',
+        stateStr,
+        weightAmountStr,
+        fee.active ? 'Active' : 'Inactive',
+      ];
+    });
     downloadExcelFile('fees', header, rows);
   };
 

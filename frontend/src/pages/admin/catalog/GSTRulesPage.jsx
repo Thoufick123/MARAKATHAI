@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ActiveBadge, StatusBadge } from '../../../components/admin/CommonComponents';
-import { RefreshCw, Eye, SquarePen, Trash2, Plus, X } from 'lucide-react';
+import { RefreshCw, Eye, SquarePen, Trash2, Plus, X, Download } from 'lucide-react';
+import { downloadExcelFile } from '../../../utils/exportUtils';
 
 import { gstService } from '../../../api/gstService';
 import BulkActions from '../../../components/admin/BulkActions';
@@ -233,6 +234,30 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
 
     const inputCls = 'w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-colors';
 
+    const exportRulesExcel = async () => {
+        let dataToExport = rules;
+        if (!dataToExport || dataToExport.length === 0) {
+            try {
+                const res = await gstService.getRules();
+                dataToExport = res.rules || [];
+            } catch {
+                dataToExport = [];
+            }
+        }
+        if (dataToExport.length === 0) {
+            toast.error('No GST rules to export');
+            return;
+        }
+        const header = ['GST Name', 'Percentage', 'HSN No', 'Status'];
+        const rows = dataToExport.map((rule) => [
+            rule.name || '',
+            `${rule.percentage}%`,
+            rule.hsnNo || '-',
+            rule.isActive ? 'Active' : 'Inactive',
+        ]);
+        downloadExcelFile('gst_rules', header, rows);
+    };
+
     if (isFormOpen && !viewMode) {
         return (
             <div className="flex-1 overflow-y-auto p-8 space-y-6">
@@ -349,6 +374,9 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                 <div className="flex items-center gap-3">
                     <button onClick={fetchRules} className="admin-secondary-btn flex items-center gap-2">
                         <RefreshCw size={16} /> Refresh
+                    </button>
+                    <button onClick={exportRulesExcel} className="admin-export-btn">
+                        <Download size={16} /> Export Excel
                     </button>
                     {canCreate && (
                         <button

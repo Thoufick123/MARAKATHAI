@@ -1,6 +1,7 @@
 import { ActiveBadge, RequestBadge, OrderBadge, TypeBadge, StatusBadge } from '../../components/admin/CommonComponents';
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit2, Trash2, CheckCircle, XCircle, SquarePen, Trash, Check, X, Eye } from 'lucide-react';
+import { Plus, Edit2, Trash2, CheckCircle, XCircle, SquarePen, Trash, Check, X, Eye, Download } from 'lucide-react';
+import { downloadExcelFile } from '../../utils/exportUtils';
 import ViewRecordModal from '../../components/admin/ViewRecordModal';
 import { bulkOrderService } from '../../api/bulkOrderService';
 import { toast } from 'react-hot-toast';
@@ -210,14 +211,31 @@ export default function BulkOrderFieldsAdminPage({ canCreate = true, canEdit = t
           </p>
           <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Bulk Order Form Fields</h1>
         </div>
-        {canCreate && (
+        <div className="flex items-center gap-3">
           <button
-            onClick={() => handleOpenModal()}
-            className="admin-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm"
+            onClick={() => {
+              const header = ['Label', 'Type', 'Required', 'Status'];
+              const rows = fields.map((f) => [
+                f.label || '',
+                f.type || '',
+                f.isRequired ? 'Yes' : 'No',
+                f.isActive !== false ? 'Active' : 'Inactive',
+              ]);
+              downloadExcelFile('bulk_order_fields', header, rows);
+            }}
+            className="admin-export-btn"
           >
-            <Plus size={16} /> Add Field
+            <Download size={16} /> Export Excel
           </button>
-        )}
+          {canCreate && (
+            <button
+              onClick={() => handleOpenModal()}
+              className="admin-btn flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm"
+            >
+              <Plus size={16} /> Add Field
+            </button>
+          )}
+        </div>
       </div>
       {/* Selection bar */}
       {selectedIds.length > 0 && (

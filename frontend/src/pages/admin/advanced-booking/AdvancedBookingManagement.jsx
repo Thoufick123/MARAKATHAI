@@ -1,6 +1,7 @@
 import { ActiveBadge, RequestBadge, OrderBadge, Avatar } from '../../../components/admin/CommonComponents';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { RefreshCw, Search, Eye, X, Check, XCircle, Edit, Bell, FileText, Upload, Loader, Plus, Printer, Trash2 } from 'lucide-react';
+import { RefreshCw, Search, Eye, X, Check, XCircle, Edit, Bell, FileText, Upload, Loader, Plus, Printer, Trash2, Download } from 'lucide-react';
+import { downloadExcelFile } from '../../../utils/exportUtils';
 import { advancedBookingService } from '../../../api/advancedBookingService';
 import { uploadAPI } from '../../../api/catalogAdminService';
 import { courierService } from '../../../api/courierService';
@@ -466,6 +467,24 @@ export default function AdvancedBookingManagement({ canCreate = true, canEdit = 
             className="flex items-center gap-2 px-4 py-2.5 bg-[#8B5E3C] text-white border border-[#8B5E3C] rounded-xl text-sm font-bold hover:bg-[#7a5234] transition-colors shadow-sm"
           >
             <Printer size={16} /> Print
+          </button>
+          <button
+            onClick={() => {
+              const header = ['Booking ID', 'Customer', 'Product', 'Qty', 'Total Price', 'Status', 'Created At'];
+              const rows = bookings.map((b) => [
+                b.bookingId || b._id,
+                b.user?.name || b.shippingAddress?.fullName || '',
+                b.product?.name || '',
+                b.quantity || 1,
+                b.totalPrice ?? '',
+                b.bookingStatus || b.status || '',
+                b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN') : '',
+              ]);
+              downloadExcelFile('advanced_bookings', header, rows);
+            }}
+            className="admin-export-btn"
+          >
+            <Download size={16} /> Export Excel
           </button>
           <button
             onClick={fetchBookingsAndMetrics}

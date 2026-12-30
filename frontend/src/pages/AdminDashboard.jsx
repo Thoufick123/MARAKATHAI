@@ -340,8 +340,16 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
       alert("No data available to export.");
       return;
     }
-    const headers = ['Date', 'Revenue'];
-    const rows = revenueAnalytics.map(item => [item.date, item.revenue]);
+    const headers = ['Date', 'Revenue', 'Orders', 'Paid', 'Paid Amount', 'Unpaid', 'Unpaid Amount'];
+    const rows = revenueAnalytics.map(item => [
+      item.date,
+      item.revenue ?? 0,
+      item.orders ?? 0,
+      item.paid ?? 0,
+      item.paidAmount ?? 0,
+      item.unpaid ?? 0,
+      item.unpaidAmount ?? 0
+    ]);
     downloadExcelFile('dashboard_revenue', headers, rows);
   };
 

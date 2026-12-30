@@ -299,15 +299,14 @@ export default function ReviewManagementPage({ canEdit = true, canDelete = true 
   };
 
   const exportReviewsExcel = () => {
-    const header = ['Review ID', 'Product', 'Customer', 'Rating', 'Status', 'Title', 'Comment', 'Created At'];
+    const header = ['Product', 'Customer', 'Rating', 'Status', 'Title', 'Comment', 'Created At'];
     const rows = reviews.map((review) => ({
-      'Review ID': review._id,
       'Product': review.product?.name || '',
       'Customer': review.user?.name || review.user?.email || '',
       'Rating': review.rating || '',
       'Status': review.status || '',
       'Title': review.title || '',
-      'Comment': review.description || '',
+      'Comment': (review.description || '').replace(/\r?\n+/g, ' '),
       'Created At': review.createdAt ? new Date(review.createdAt).toLocaleString('en-IN') : '',
     }));
     downloadExcelFile('reviews', header, rows);

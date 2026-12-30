@@ -1042,29 +1042,42 @@ const getDashboardStats = async (req, res) => {
     chartStartDate.setDate(chartStartDate.getDate() - (chartDays - 1));
     chartStartDate.setHours(0, 0, 0, 0);
 
-    const recentOrders = await Order.find({
-      isPaid: true,
+    const allChartOrders = await Order.find({
       createdAt: { $gte: chartStartDate }
     });
 
-    const revenueByDate = {};
+    const statsByDate = {};
     for (let i = chartDays - 1; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const dateStr = d.toISOString().split('T')[0];
-      revenueByDate[dateStr] = 0;
+      statsByDate[dateStr] = { revenue: 0, orders: 0, paid: 0, paidAmount: 0, unpaid: 0, unpaidAmount: 0 };
     }
 
-    recentOrders.forEach(order => {
+    allChartOrders.forEach(order => {
       const dateStr = new Date(order.createdAt).toISOString().split('T')[0];
-      if (revenueByDate[dateStr] !== undefined) {
-        revenueByDate[dateStr] += (order.totalPrice || 0);
+      if (statsByDate[dateStr] !== undefined) {
+        const amt = order.totalPrice || 0;
+        statsByDate[dateStr].orders += 1;
+        if (order.isPaid) {
+          statsByDate[dateStr].paid += 1;
+          statsByDate[dateStr].paidAmount += amt;
+          statsByDate[dateStr].revenue += amt;
+        } else {
+          statsByDate[dateStr].unpaid += 1;
+          statsByDate[dateStr].unpaidAmount += amt;
+        }
       }
     });
 
-    const revenueAnalytics = Object.keys(revenueByDate).map(date => ({
+    const revenueAnalytics = Object.keys(statsByDate).map(date => ({
       date,
-      revenue: revenueByDate[date]
+      revenue: statsByDate[date].revenue,
+      orders: statsByDate[date].orders,
+      paid: statsByDate[date].paid,
+      paidAmount: statsByDate[date].paidAmount,
+      unpaid: statsByDate[date].unpaid,
+      unpaidAmount: statsByDate[date].unpaidAmount
     }));
 
     // Order Volume: orders by day of week (1=Sun)

@@ -4,6 +4,7 @@ import { Plus, Eye, SquarePen, X, Filter, FileText, PackageX, User, Building, Ma
 import Pagination from '../../components/common/Pagination';
 import toast from 'react-hot-toast';
 import { bulkOrderService } from '../../api/bulkOrderService';
+import { downloadExcelFile } from '../../utils/exportUtils';
 
 export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }) {
   const [orders, setOrders] = useState([]);
@@ -230,9 +231,29 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
           </p>
           <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Bulk Orders Requests</h1>
         </div>
-        <button onClick={fetchOrders} disabled={loading} className="admin-secondary-btn flex items-center gap-2">
-          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Refresh
-        </button>
+        <div className="flex items-center gap-3">
+          <button onClick={fetchOrders} disabled={loading} className="admin-secondary-btn flex items-center gap-2">
+            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Refresh
+          </button>
+          <button
+            onClick={() => {
+              const header = ['Order ID', 'Date', 'Product', 'Category', 'Custom Fields', 'Status', 'Rejection Reason'];
+              const rows = filteredOrders.map((order) => [
+                order.displayId || order._id,
+                order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN') : '',
+                order.product?.name || 'Not Specified',
+                order.category?.name || 'N/A',
+                (order.customFields || []).map(cf => `${cf.label}: ${typeof cf.value === 'boolean' ? (cf.value ? 'Yes' : 'No') : (cf.value ?? '')}`).join(' | '),
+                order.status || 'Pending',
+                order.rejectionReason || '',
+              ]);
+              downloadExcelFile('bulk_orders', header, rows);
+            }}
+            className="admin-export-btn"
+          >
+            <Download size={16} /> Export Excel
+          </button>
+        </div>
       </div>
 
       {/* Search & Filter — outside the card */}

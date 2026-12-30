@@ -98,9 +98,8 @@ export default function StaffListPage({ onAddStaff, onEditStaff, onRoleAssign, c
   };
 
   const exportStaffExcel = () => {
-    const header = ['Staff ID', 'Name', 'Email', 'Mobile', 'Role', 'Status', 'Created At'];
+    const header = ['Name', 'Email', 'Mobile', 'Role', 'Status', 'Created At'];
     const rows = staffList.map(member => ({
-      'Staff ID': member._id,
       'Name': member.fullName || '',
       'Email': member.email || '',
       'Mobile': member.mobile || '',

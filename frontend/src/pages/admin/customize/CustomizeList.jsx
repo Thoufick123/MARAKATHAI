@@ -3,6 +3,7 @@ import { toast } from 'react-hot-toast';
 import { Search, Filter, Eye, SquarePen, RefreshCw, X, Check, Download, Image as ImageIcon, Trash2 } from 'lucide-react';
 import Pagination from '../../../components/common/Pagination';
 import { customizeService } from '../../../api/customizeService';
+import { downloadExcelFile } from '../../../utils/exportUtils';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 
@@ -441,14 +442,34 @@ export default function CustomizeList({ canCreate, canEdit, canDelete }) {
           </p>
           <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Customize Requests</h1>
         </div>
-        <button
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-          className="flex items-center gap-2 px-5 py-2.5 bg-white border border-[#E6DFD4] rounded-full text-[#8B5E3C] text-sm font-bold shadow-sm hover:bg-[#FAF4EF] transition-colors disabled:opacity-60 disabled:cursor-not-allowed self-start md:self-auto"
-        >
-          <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
-          REFRESH
-        </button>
+        <div className="flex items-center gap-3 self-start md:self-auto">
+          <button
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="flex items-center gap-2 px-5 py-2.5 bg-white border border-[#E6DFD4] rounded-full text-[#8B5E3C] text-sm font-bold shadow-sm hover:bg-[#FAF4EF] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
+            REFRESH
+          </button>
+          <button
+            onClick={() => {
+              const header = ['Order ID', 'Date', 'Customer Name', 'Email', 'Phone', 'Product Name', 'Status'];
+              const rows = requests.map((req) => [
+                req.displayId || `#${String(req._id).slice(-6).toUpperCase()}`,
+                req.createdAt ? new Date(req.createdAt).toLocaleDateString('en-IN') : '',
+                req.customerInfo?.fullName || '',
+                req.customerInfo?.email || '',
+                req.customerInfo?.phone || '',
+                getProductName(req.productDetails),
+                req.status || 'Pending',
+              ]);
+              downloadExcelFile('customize_requests', header, rows);
+            }}
+            className="admin-export-btn"
+          >
+            <Download size={16} /> Export Excel
+          </button>
+        </div>
       </div>
 
       {/* Bulk delete bar */}
