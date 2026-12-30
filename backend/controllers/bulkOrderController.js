@@ -208,6 +208,60 @@ exports.updateBulkOrderStatus = async (req, res) => {
   }
 };
 
+// ── @desc    Update bulk order details and status (Admin)
+// ── @route   PUT /api/bulk-orders/:id
+// ── @access  Private/Admin
+exports.updateBulkOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid bulk order ID' });
+    }
+
+    const { status, rejectionReason, customFields } = req.body;
+
+    if (status && !['Pending', 'Approved', 'Rejected'].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid status. Must be Pending, Approved, or Rejected.',
+      });
+    }
+
+    if (status === 'Rejected' && !rejectionReason?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'A rejection reason is required when rejecting a bulk order.',
+      });
+    }
+
+    const order = await BulkOrder.findById(id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Bulk order not found' });
+    }
+
+    if (status) {
+      order.status = status;
+      order.rejectionReason = status === 'Rejected' ? rejectionReason.trim() : undefined;
+    }
+
+    if (Array.isArray(customFields)) {
+      order.customFields = customFields;
+    }
+
+    await order.save();
+
+    res.status(200).json({ success: true, data: order });
+  } catch (error) {
+    console.error('updateBulkOrder error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to update bulk order',
+      error: process.env.NODE_ENV !== 'production' ? error.message : undefined,
+    });
+  }
+};
+
 // ── @desc    Delete bulk order (Admin)
 // ── @route   DELETE /api/bulk-orders/:id
 // ── @access  Private/Admin

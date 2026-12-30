@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-hot-toast';
-import { Search, Filter, Eye, RefreshCw, X, Check, Download, Image as ImageIcon, Trash2 } from 'lucide-react';
+import { Search, Filter, Eye, SquarePen, RefreshCw, X, Check, Download, Image as ImageIcon, Trash2 } from 'lucide-react';
 import Pagination from '../../../components/common/Pagination';
 import { customizeService } from '../../../api/customizeService';
 import JSZip from 'jszip';
@@ -41,6 +41,64 @@ export default function CustomizeList({ canCreate, canEdit, canDelete }) {
   const [rejectionReason, setRejectionReason] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState([]);
+
+  const [editingRequest, setEditingRequest] = useState(null);
+  const [editCustomerInfo, setEditCustomerInfo] = useState({ fullName: '', email: '', phone: '' });
+  const [editShippingAddress, setEditShippingAddress] = useState({ address: '', city: '', state: '', pinCode: '' });
+  const [editProductDetails, setEditProductDetails] = useState([]);
+  const [editStatus, setEditStatus] = useState('Pending');
+  const [editRejectionReason, setEditRejectionReason] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+
+  const handleEditClick = (req) => {
+    setEditingRequest(req);
+    setEditCustomerInfo({
+      fullName: req.customerInfo?.fullName || '',
+      email: req.customerInfo?.email || '',
+      phone: req.customerInfo?.phone || '',
+    });
+    setEditShippingAddress({
+      address: req.shippingAddress?.address || '',
+      city: req.shippingAddress?.city || '',
+      state: req.shippingAddress?.state || '',
+      pinCode: req.shippingAddress?.pinCode || '',
+    });
+    if (Array.isArray(req.productDetails)) {
+      setEditProductDetails(req.productDetails.map(item => ({ ...item })));
+    } else if (req.productDetails && typeof req.productDetails === 'object') {
+      setEditProductDetails({ ...req.productDetails });
+    } else {
+      setEditProductDetails([]);
+    }
+    setEditStatus(req.status || 'Pending');
+    setEditRejectionReason(req.rejectionReason || '');
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingRequest) return;
+    if (editStatus === 'Rejected' && !editRejectionReason.trim()) {
+      toast.error('Please provide a reason for rejection');
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      await customizeService.updateRequest(editingRequest._id, {
+        status: editStatus,
+        rejectionReason: editStatus === 'Rejected' ? editRejectionReason.trim() : '',
+        customerInfo: editCustomerInfo,
+        shippingAddress: editShippingAddress,
+        productDetails: editProductDetails,
+      });
+      toast.success('Customize request updated successfully');
+      setEditingRequest(null);
+      fetchRequests();
+    } catch (err) {
+      toast.error(err.message || 'Failed to update customize request');
+    } finally {
+      setSavingEdit(false);
+    }
+  };
 
   useEffect(() => {
     fetchRequests();
@@ -144,6 +202,233 @@ export default function CustomizeList({ canCreate, canEdit, canDelete }) {
 
   if (loading) {
     return <div className="flex-1 overflow-y-auto p-8 flex items-center justify-center text-[#8B5E3C]">Loading...</div>;
+  }
+
+  if (editingRequest) {
+    return (
+      <div className="flex-1 overflow-y-auto p-8 space-y-6">
+        <div className="mb-6">
+          <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+            Dashboard &rsaquo; Customize Order &rsaquo; Customize Requests &rsaquo; <span className="font-semibold text-[#8B5E3C]">Edit Request</span>
+          </p>
+          <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">
+            Edit Customize Request ({editingRequest.displayId || `#${String(editingRequest._id).slice(-6).toUpperCase()}`})
+          </h1>
+        </div>
+
+        <form onSubmit={handleSaveEdit}>
+          <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
+            {/* Approval / Rejection Status */}
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📋</div>
+                <h2 className="text-xl font-serif font-bold text-[#141225]">Order Status</h2>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {['Pending', 'Approved', 'Rejected'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setEditStatus(st)}
+                    className={`px-5 py-2 rounded-full text-sm font-bold border transition-colors ${
+                      editStatus === st
+                        ? st === 'Approved'
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : st === 'Rejected'
+                          ? 'bg-red-600 text-white border-red-600'
+                          : 'bg-[#8B5E3C] text-white border-[#8B5E3C]'
+                        : 'bg-white text-gray-700 border-[#E6DFD4] hover:bg-[#F8F4EC]'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+              {editStatus === 'Rejected' && (
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
+                    Rejection Reason <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    rows={2}
+                    required
+                    value={editRejectionReason}
+                    onChange={(e) => setEditRejectionReason(e.target.value)}
+                    placeholder="Enter reason for rejecting this customize request..."
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 bg-white"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Customer Information */}
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">👤</div>
+                <h2 className="text-xl font-serif font-bold text-[#141225]">Customer Information</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Full Name</label>
+                  <input
+                    type="text"
+                    value={editCustomerInfo.fullName}
+                    onChange={(e) => setEditCustomerInfo({ ...editCustomerInfo, fullName: e.target.value })}
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Email</label>
+                  <input
+                    type="email"
+                    value={editCustomerInfo.email}
+                    onChange={(e) => setEditCustomerInfo({ ...editCustomerInfo, email: e.target.value })}
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Phone</label>
+                  <input
+                    type="text"
+                    value={editCustomerInfo.phone}
+                    onChange={(e) => setEditCustomerInfo({ ...editCustomerInfo, phone: e.target.value })}
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Shipping Address */}
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📍</div>
+                <h2 className="text-xl font-serif font-bold text-[#141225]">Shipping Address</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Address</label>
+                  <input
+                    type="text"
+                    value={editShippingAddress.address}
+                    onChange={(e) => setEditShippingAddress({ ...editShippingAddress, address: e.target.value })}
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">City</label>
+                  <input
+                    type="text"
+                    value={editShippingAddress.city}
+                    onChange={(e) => setEditShippingAddress({ ...editShippingAddress, city: e.target.value })}
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">State</label>
+                  <input
+                    type="text"
+                    value={editShippingAddress.state}
+                    onChange={(e) => setEditShippingAddress({ ...editShippingAddress, state: e.target.value })}
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Pin Code</label>
+                  <input
+                    type="text"
+                    value={editShippingAddress.pinCode}
+                    onChange={(e) => setEditShippingAddress({ ...editShippingAddress, pinCode: e.target.value })}
+                    className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Product Configuration */}
+            {Array.isArray(editProductDetails) ? (
+              editProductDetails.length > 0 && (
+                <div className="space-y-5">
+                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">🎨</div>
+                    <h2 className="text-xl font-serif font-bold text-[#141225]">Product Configuration</h2>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {editProductDetails.map((field, idx) => (
+                      <div key={idx}>
+                        <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">{field.label}</label>
+                        {typeof field.value === 'boolean' ? (
+                          <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer pt-1">
+                            <input
+                              type="checkbox"
+                              checked={!!field.value}
+                              onChange={(e) => {
+                                const updated = [...editProductDetails];
+                                updated[idx] = { ...updated[idx], value: e.target.checked };
+                                setEditProductDetails(updated);
+                              }}
+                              className="w-4 h-4 accent-[#8B5E3C] rounded"
+                            />
+                            {field.value ? 'Yes' : 'No'}
+                          </label>
+                        ) : (
+                          <input
+                            type="text"
+                            value={field.value ?? ''}
+                            onChange={(e) => {
+                              const updated = [...editProductDetails];
+                              updated[idx] = { ...updated[idx], value: e.target.value };
+                              setEditProductDetails(updated);
+                            }}
+                            className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )
+            ) : editProductDetails && typeof editProductDetails === 'object' ? (
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                  <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">🎨</div>
+                  <h2 className="text-xl font-serif font-bold text-[#141225]">Product Configuration</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {Object.entries(editProductDetails).map(([key, val]) => (
+                    <div key={key}>
+                      <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5 capitalize">{key}</label>
+                      <input
+                        type="text"
+                        value={val ?? ''}
+                        onChange={(e) => setEditProductDetails({ ...editProductDetails, [key]: e.target.value })}
+                        className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="flex items-center justify-between gap-4 pt-4">
+              <button
+                type="button"
+                onClick={() => setEditingRequest(null)}
+                className="admin-cancel-btn"
+              >
+                CANCEL
+              </button>
+              <button
+                type="submit"
+                disabled={savingEdit}
+                className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-60 text-white px-8 py-3 rounded-full text-[15px] font-bold transition-colors shadow-sm"
+              >
+                {savingEdit ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    );
   }
 
   return (
@@ -272,6 +557,15 @@ export default function CustomizeList({ canCreate, canEdit, canDelete }) {
                       >
                         <Eye size={16} />
                       </button>
+                      {canEdit && (
+                        <button
+                          onClick={() => handleEditClick(req)}
+                          className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
+                          title="Edit Customize Request"
+                        >
+                          <SquarePen size={16} />
+                        </button>
+                      )}
                       {req.images && req.images.length > 0 && (
                         <button
                           onClick={() => handleExportImages(req)}

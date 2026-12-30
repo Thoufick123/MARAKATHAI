@@ -353,6 +353,8 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
 
     return (
         <div className="p-4 w-full space-y-6">
+            {!isFormOpen ? (
+            <>
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
@@ -533,22 +535,18 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                     />
                 </div>
             </div>
+            </>
+            ) : (
+                <div className="w-full space-y-6">
+                    <div className="mb-6">
+                        <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+                            Dashboard &rsaquo; Catalog Management &rsaquo; Sub Categories &rsaquo; <span className="font-semibold text-[#8B5E3C]">{editId ? 'Edit Sub-Category' : 'Create Sub-Category'}</span>
+                        </p>
+                        <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">{editId ? 'Edit Sub-Category' : 'Create Sub-Category'}</h1>
+                    </div>
 
-
-            {/* Create/Edit Drawer */}
-            {isFormOpen && (
-                <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fade-in">
-                    <div className="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col animate-slide-left">
-                        <div className="flex items-center justify-between px-8 py-8 border-b border-[#E6DFD4] bg-[#F8F4EC]">
-                            <div>
-                                <h2 className="text-3xl font-serif font-bold text-[#141225] tracking-tight">{editId ? 'Edit Sub-Category' : 'Create Sub-Category'}</h2>
-                            </div>
-                            <button onClick={() => navigate('/admin/catalog/sub-categories')} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-6">
+                    <form onSubmit={handleSave}>
+                        <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
                             {errorMsg && (
                                 <div className="p-4 bg-red-50 text-red-700 text-sm rounded-lg font-medium">
                                     {errorMsg}
@@ -556,34 +554,36 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                             )}
 
                             {/* Basic Info */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📦</span>
-                                    Basic Information
-                                </h3>
-                                <Field label="Sub-Category Name" required>
-                                    <input type="text" required value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="e.g. Wooden Block Set" className={inputCls} />
-                                </Field>
-                                <Field label="Parent Category" required>
-                                    <select required value={formData.category} onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))} className={inputCls}>
-                                        <option value="">Select Parent Category</option>
-                                        {categories.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
-                                    </select>
-                                </Field>
-                                <Field label="Slug (Optional)">
-                                    <input type="text" value={formData.slug} onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))} placeholder="e.g. wooden-block-set" className={inputCls + ' font-mono text-xs'} />
-                                </Field>
-                                <Field label="Description">
-                                    <textarea rows={3} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} placeholder="Enter subcategory description..." className={inputCls} />
-                                </Field>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📦</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">Basic Information</h2>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <Field label="Sub-Category Name" required>
+                                        <input type="text" required value={formData.name} onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))} placeholder="e.g. Wooden Block Set" className={inputCls} />
+                                    </Field>
+                                    <Field label="Parent Category" required>
+                                        <select required value={formData.category} onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))} className={inputCls}>
+                                            <option value="">Select Parent Category</option>
+                                            {categories.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
+                                        </select>
+                                    </Field>
+                                    <Field label="Slug (Optional)">
+                                        <input type="text" value={formData.slug} onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))} placeholder="e.g. wooden-block-set" className={inputCls + ' font-mono text-xs'} />
+                                    </Field>
+                                    <Field label="Description">
+                                        <textarea rows={3} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} placeholder="Enter subcategory description..." className={inputCls} />
+                                    </Field>
+                                </div>
                             </div>
 
                             {/* Settings */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">⚙️</span>
-                                    Settings
-                                </h3>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">⚙️</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">Settings</h2>
+                                </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <Field label="Display Order">
                                         <input type="text" inputMode="numeric" value={formData.displayOrder} onChange={(e) => setFormData(prev => ({ ...prev, displayOrder: e.target.value }))} className={inputCls} />
@@ -598,32 +598,34 @@ export const SubCategoriesPage = ({ canCreate = true, canEdit = true, canDelete 
                             </div>
 
                             {/* SEO */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">🔍</span>
-                                    SEO & Metadata
-                                </h3>
-                                <Field label="SEO Title">
-                                    <input type="text" value={formData.seoTitle} onChange={(e) => setFormData(prev => ({ ...prev, seoTitle: e.target.value }))} placeholder="Meta title for Google search" className={inputCls} />
-                                </Field>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">🔍</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">SEO &amp; Metadata</h2>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <Field label="SEO Title">
+                                        <input type="text" value={formData.seoTitle} onChange={(e) => setFormData(prev => ({ ...prev, seoTitle: e.target.value }))} placeholder="Meta title for Google search" className={inputCls} />
+                                    </Field>
+                                    <Field label="SEO Keywords (comma separated)">
+                                        <input type="text" value={formData.seoKeywords} onChange={(e) => setFormData(prev => ({ ...prev, seoKeywords: e.target.value }))} placeholder="toys, blocks, stacking" className={inputCls} />
+                                    </Field>
+                                </div>
                                 <Field label="SEO Description">
                                     <textarea rows={2} value={formData.seoDescription} onChange={(e) => setFormData(prev => ({ ...prev, seoDescription: e.target.value }))} placeholder="Meta description for search snippets" className={inputCls} />
-                                </Field>
-                                <Field label="SEO Keywords (comma separated)">
-                                    <input type="text" value={formData.seoKeywords} onChange={(e) => setFormData(prev => ({ ...prev, seoKeywords: e.target.value }))} placeholder="toys, blocks, stacking" className={inputCls} />
                                 </Field>
                             </div>
 
                             {/* Form Actions */}
-                            <div className="flex items-center justify-center gap-4 pt-6 pb-2">
+                            <div className="flex items-center justify-between gap-4 pt-4">
                                 <button type="button" onClick={() => navigate('/admin/catalog/sub-categories')} className="admin-cancel-btn">CANCEL</button>
                                 <button type="submit" disabled={formLoading} className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-60 text-white px-8 py-3 rounded-full text-[15px] font-bold transition-colors shadow-sm">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                                     {formLoading ? 'Saving...' : editId ? 'Save Changes' : 'Create Sub-Category'}
                                 </button>
                             </div>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </div>
             )}
 

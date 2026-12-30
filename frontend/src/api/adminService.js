@@ -237,6 +237,20 @@ export const adminService = {
     );
   },
 
+  updateGiftOrderStatus: async (id, status) => {
+    return withAuthRetry(
+      (config) => axios.put(`${API_URL}/orders/${id}/status`, { status }, config),
+      'Failed to update gift order status'
+    );
+  },
+
+  deleteGiftOrder: async (id) => {
+    return withAuthRetry(
+      (config) => axios.delete(`${API_URL}/orders/${id}`, config),
+      'Failed to delete gift order'
+    );
+  },
+
   getAdminMessages: async () => {
     return withAuthRetry(
       (config) => axios.get(`${API_URL}/gift-cards/admin/messages`, config),

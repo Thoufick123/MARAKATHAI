@@ -298,6 +298,8 @@ export const CategoriesPage = ({ canCreate = true, canEdit = true, canDelete = t
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
     <div className="flex-1 overflow-y-auto p-8">
+      {!isFormOpen ? (
+      <>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -489,49 +491,43 @@ export const CategoriesPage = ({ canCreate = true, canEdit = true, canDelete = t
           />
         </div>
       </div>
+      </>
+      ) : (
+        <div className="w-full space-y-6">
+          <div className="mb-6">
+            <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+              Dashboard &rsaquo; Catalog Management &rsaquo; Categories &rsaquo; <span className="font-semibold text-[#8B5E3C]">{editId ? 'Edit Category' : 'Add New Category'}</span>
+            </p>
+            <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">{editId ? 'Edit Category' : 'Add New Category'}</h1>
+          </div>
 
-      {/* ── SIDE DRAWER FORM ──────────────────────────────────────────────── */}
-      {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm" onClick={() => navigate('/admin/catalog/categories')}>
-          <div
-            className="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col"
-            onClick={e => e.stopPropagation()}
-            style={{ animation: 'slideInRight 0.25s ease' }}
-          >
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between px-8 py-8 border-b border-[#E6DFD4] bg-[#F8F4EC]">
-              <div>
-                <h2 className="text-3xl font-serif font-bold text-[#141225] tracking-tight">{editId ? 'Edit Category' : 'Add New Category'}</h2>
-              </div>
-              <button onClick={() => navigate('/admin/catalog/categories')} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-
-            {/* Drawer Body */}
-            <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-5">
+          <form onSubmit={handleSave}>
+            <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
               {errorMsg && (
                 <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-600">{errorMsg}</div>
               )}
 
               {/* Basic Info */}
-              <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                  <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📦</span>
-                  Basic Information
-                </h3>
-                <Field label="Category Name" required>
-                  <input type="text" required value={formData.name} onChange={setField('name')} placeholder="e.g. Musical Toys" className={inputCls} />
-                </Field>
-                <Field label="Slug (auto-generated if empty)">
-                  <input type="text" value={formData.slug} onChange={setField('slug')} placeholder="e.g. musical-toys" className={inputCls + ' font-mono text-xs'} />
-                </Field>
-                <Field label="Description">
-                  <textarea rows={3} value={formData.description} onChange={setField('description')} placeholder="Brief description of this category..." className={inputCls} />
-                </Field>
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                  <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📦</div>
+                  <h2 className="text-xl font-serif font-bold text-[#141225]">Basic Information</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Field label="Category Name" required>
+                    <input type="text" required value={formData.name} onChange={setField('name')} placeholder="e.g. Musical Toys" className={inputCls} />
+                  </Field>
+                  <Field label="Slug (auto-generated if empty)">
+                    <input type="text" value={formData.slug} onChange={setField('slug')} placeholder="e.g. musical-toys" className={inputCls + ' font-mono text-xs'} />
+                  </Field>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Field label="Description">
+                    <textarea rows={3} value={formData.description} onChange={setField('description')} placeholder="Brief description of this category..." className={inputCls} />
+                  </Field>
 
-                {/* Image Upload Field */}
-                <Field label="Category Image">
+                  {/* Image Upload Field */}
+                  <Field label="Category Image">
                   <div className="space-y-3">
                     {/* Image Preview */}
                     {imagePreview && (
@@ -568,8 +564,9 @@ export const CategoriesPage = ({ canCreate = true, canEdit = true, canDelete = t
                     </label>
                   </div>
                 </Field>
+                </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <Field label="Display Order">
                     <input type="text" inputMode="numeric" min={1} value={formData.displayOrder} onChange={setField('displayOrder')} className={inputCls} />
                   </Field>
@@ -585,34 +582,36 @@ export const CategoriesPage = ({ canCreate = true, canEdit = true, canDelete = t
               </div>
 
               {/* SEO Settings */}
-              <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                  <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">🔍</span>
-                  SEO & Metadata
-                </h3>
-                <Field label="SEO Title">
-                  <input type="text" value={formData.seoTitle} onChange={setField('seoTitle')} placeholder="Meta title for Google search" className={inputCls} />
-                </Field>
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                  <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">🔍</div>
+                  <h2 className="text-xl font-serif font-bold text-[#141225]">SEO &amp; Metadata</h2>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <Field label="SEO Title">
+                    <input type="text" value={formData.seoTitle} onChange={setField('seoTitle')} placeholder="Meta title for Google search" className={inputCls} />
+                  </Field>
+                  <Field label="SEO Keywords (comma separated)">
+                    <input type="text" value={formData.seoKeywords} onChange={setField('seoKeywords')} placeholder="toys, blocks, stacking" className={inputCls} />
+                  </Field>
+                </div>
                 <Field label="SEO Description">
                   <textarea rows={2} value={formData.seoDescription} onChange={setField('seoDescription')} placeholder="Meta description for search snippets" className={inputCls} />
-                </Field>
-                <Field label="SEO Keywords (comma separated)">
-                  <input type="text" value={formData.seoKeywords} onChange={setField('seoKeywords')} placeholder="toys, blocks, stacking" className={inputCls} />
                 </Field>
               </div>
 
               {/* Preferences */}
-              <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                  <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">🪵</span>
-                  Wood Preferences
-                </h3>
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                  <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">🪵</div>
+                  <h2 className="text-xl font-serif font-bold text-[#141225]">Wood Preferences</h2>
+                </div>
                 <Field label="Available Wood Types (comma separated)">
                   <input type="text" value={formData.availableWoodTypes} onChange={setField('availableWoodTypes')} placeholder="Oak, Pine, Maple" className={inputCls} />
                 </Field>
               </div>
               {/* Form Actions */}
-              <div className="flex items-center justify-center gap-4 pt-6 pb-2">
+              <div className="flex items-center justify-between gap-4 pt-4">
                 <button type="button" onClick={() => navigate('/admin/catalog/categories')} className="admin-cancel-btn">CANCEL</button>
                 <button
                   type="submit"
@@ -623,8 +622,8 @@ export const CategoriesPage = ({ canCreate = true, canEdit = true, canDelete = t
                   {formLoading ? 'Saving...' : editId ? 'Save Changes' : 'Create Category'}
                 </button>
               </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
       )}
 

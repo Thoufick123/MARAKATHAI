@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { adminService } from '../../api/adminService';
 import { toast } from 'react-hot-toast';
 import CustomCalendar from '../../components/CustomCalendar';
@@ -13,9 +14,12 @@ import OrderPricingSummary from '../../components/OrderPricingSummary';
 const formatDate = formatDeliveryDate;
 import { formatOrderId } from '../../utils/formatters';
 import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import ViewRecordModal from '../../components/admin/ViewRecordModal';
 
 export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate = true, canEdit = true, canDelete = true }) {
+  const navigate = useNavigate();
   const [deleteId, setDeleteId] = useState(null);
+  const [viewRule, setViewRule] = useState(null);
   const handleDeleteConfirm = async () => {
     if (!deleteId) return;
     try {
@@ -44,6 +48,7 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [deleteOrderId, setDeleteOrderId] = useState(null);
 
   // Pagination state
   const ITEMS_PER_PAGE = 10;
@@ -371,6 +376,14 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
                         </td>
                         <td className="text-[16px] p-4 text-center">
                           <div className="flex items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setViewRule(rule)}
+                              className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors"
+                              title="View Rule"
+                            >
+                              <Eye size={16} />
+                            </button>
                             {canEdit && (
                               <>
                                 <button onClick={() => {
@@ -514,10 +527,28 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
                         <OrderBadge status={order.status} size={16} />
                       </td>
                       <td className="text-[16px] p-4 text-center">
-                        <div className="flex items-center justify-center">
-                          <button onClick={() => setSelectedOrder(order)} className="text-green-600 hover:text-green-700 transition-colors">
+                        <div className="flex items-center justify-center gap-2">
+                          <button onClick={() => setSelectedOrder(order)} className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 transition-colors" title="View">
                             <Eye size={16} />
                           </button>
+                          {canEdit && (
+                            <button
+                              onClick={() => navigate(`/admin/orders/edit/${order._id}`)}
+                              className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
+                              title="Edit"
+                            >
+                              <SquarePen size={16} />
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              onClick={() => setDeleteOrderId(order._id)}
+                              className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                              title="Delete"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -659,6 +690,43 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
         }}
         title="Delete Item"
         message="This action cannot be undone. Are you sure?"
+      />
+
+      <ConfirmDialog
+        isOpen={!!deleteOrderId}
+        onClose={() => setDeleteOrderId(null)}
+        onConfirm={async () => {
+          if (!deleteOrderId) return;
+          try {
+            await adminService.deleteGiftOrder(deleteOrderId);
+            toast.success('Gift order deleted');
+            setOrders(prev => prev.filter(o => o._id !== deleteOrderId));
+            setSelectedIds(prev => prev.filter(id => id !== deleteOrderId));
+          } catch (error) {
+            toast.error(error.message || 'Failed to delete gift order');
+          } finally {
+            setDeleteOrderId(null);
+          }
+        }}
+        title="Delete Gift Order"
+        message="Are you sure you want to delete this gift order? This action cannot be undone."
+        confirmText="DELETE"
+        cancelText="CANCEL"
+        variant="danger"
+      />
+
+      <ViewRecordModal
+        isOpen={!!viewRule}
+        onClose={() => setViewRule(null)}
+        title="Gift Fee Rule Details"
+        fields={viewRule ? [
+          { label: 'Min Volume (cm³)', value: viewRule.minVolume },
+          { label: 'Max Volume (cm³)', value: viewRule.maxVolume },
+          { label: 'Box Size', value: viewRule.boxSize },
+          { label: 'Fee (₹)', value: `₹${viewRule.fee}` },
+          { label: 'Status', value: viewRule.isActive !== false ? 'Active' : 'Inactive' },
+          { label: 'Created At', value: viewRule.createdAt ? new Date(viewRule.createdAt).toLocaleString('en-IN') : '' },
+        ] : []}
       />
       
 

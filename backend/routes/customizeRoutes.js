@@ -10,6 +10,7 @@ const {
   getMyRequests,
   getAllRequests,
   updateRequestStatus,
+  updateRequest,
   deleteRequest
 } = require('../controllers/customizeController');
 const { protect, optionalAuth, authorize } = require('../middleware/authMiddleware');
@@ -38,6 +39,7 @@ router.route('/admin/requests/:id/status')
   .put(protect, authorize('admin'), updateRequestStatus);
 
 router.route('/admin/requests/:id')
+  .put(protect, authorize('admin'), updateRequest)
   .delete(protect, authorize('admin'), deleteRequest);
 
 module.exports = router;

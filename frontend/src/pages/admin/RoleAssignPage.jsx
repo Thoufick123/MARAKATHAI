@@ -486,29 +486,33 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
 
       {showRoleForm ? (
         /* ── Create / Edit Role Card ── */
-        <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
-          <h2 className="font-bold text-gray-800 text-base mb-5 flex items-center gap-2">
-            <span className="w-7 h-7 flex items-center justify-center text-sm font-bold text-gray-800">
-              {editingRole ? <SquarePen size={16} /> : '+'}
-            </span>
-            {editingRole ? `Edit Role: ${editingRole.name}` : 'Create Role'}
-          </h2>
+        <div className="bg-white rounded-[20px] border border-[#E6DFD4] shadow-sm p-8 md:p-10 space-y-6 mb-6">
+          <div className="flex items-center gap-3 pb-4 border-b border-[#F0EAE2]">
+            <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-[#8B5E3C]">
+              {editingRole ? <SquarePen size={18} /> : <Plus size={18} />}
+            </div>
+            <h2 className="text-xl font-serif font-bold text-[#141225]">
+              {editingRole ? `Edit Role: ${editingRole.name}` : 'Create Role'}
+            </h2>
+          </div>
 
           {/* Role Name Field */}
-          <div className="mb-5">
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Role Name <span className="text-red-500">*</span></label>
+          <div>
+            <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
+              Role Name <span className="text-red-500 text-lg ml-1">*</span>
+            </label>
             <input
               type="text"
               value={roleName}
               onChange={e => { setRoleName(e.target.value); setRoleCreated(''); setRoleError(''); }}
               placeholder="Enter Role Name"
-              className="w-full md:w-96 px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C]"
+              className="w-full md:w-96 px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-colors bg-white"
             />
           </div>
 
           {/* Permission Matrix for Create/Edit Role */}
-          <div className="mb-5">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Permission Matrix</h3>
+          <div>
+            <h3 className="text-[15px] font-serif font-bold text-[#3E2723] mb-3">Permission Matrix</h3>
             <PermissionTable
               modules={visiblePermissionModules}
               permissions={rolePerms}
@@ -521,24 +525,23 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
             />
           </div>
 
-          {roleError && <p className="p-1.5 text-red-500 text-sm font-medium mb-3">{roleError}</p>}
+          {roleError && <p className="p-1.5 text-red-500 text-sm font-medium">{roleError}</p>}
 
-          {/* Save / Create Button */}
-          <div className="flex justify-end gap-3">
+          {/* Save / Update & Cancel Buttons */}
+          <div className="flex items-center justify-between gap-4 pt-4">
             <button
               type="button"
               onClick={() => { setShowRoleForm(false); setEditingRole(null); setRoleError(''); }}
-              className="px-5 py-2.5 rounded-full border border-[#E6DFD4] text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+              className="admin-cancel-btn"
             >
-              Cancel
+              CANCEL
             </button>
             <button
               onClick={handleCreateRole}
               disabled={creatingRole || !roleName.trim()}
-              className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-50 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-colors"
+              className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-50 text-white px-8 py-3 rounded-full text-[15px] font-bold transition-colors shadow-sm uppercase tracking-wide"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-              {creatingRole ? (editingRole ? 'Updating...' : 'Creating...') : (editingRole ? 'Update Role' : 'Create Role')}
+              {creatingRole ? (editingRole ? 'UPDATING...' : 'SAVING...') : (editingRole ? 'UPDATE ROLE' : 'SAVE ROLE')}
             </button>
           </div>
         </div>

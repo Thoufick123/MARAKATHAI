@@ -9,7 +9,7 @@ export default function ViewRecordModal({ isOpen, onClose, title = 'Record Detai
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in"
     >
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+      <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
         <div className="flex items-center justify-between border-b border-[#E6DFD4] bg-[#F8F4EC] px-6 py-5">
           <h3 className="text-2xl font-serif font-bold text-[#141225] tracking-tight">{title}</h3>
           <button
@@ -28,7 +28,8 @@ export default function ViewRecordModal({ isOpen, onClose, title = 'Record Detai
               Information
             </h4>
 
-            {fields.map(({ label, value, type }, idx) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {fields.map(({ label, value, type }, idx) => (
               <div key={idx}>
                 <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
                   {label}
@@ -62,6 +63,7 @@ export default function ViewRecordModal({ isOpen, onClose, title = 'Record Detai
                 )}
               </div>
             ))}
+            </div>
           </div>
         </div>
       </div>

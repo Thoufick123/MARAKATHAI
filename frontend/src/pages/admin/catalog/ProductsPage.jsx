@@ -601,6 +601,8 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
 
     return (
         <div className="flex-1 overflow-y-auto p-8 space-y-6">
+            {!isFormOpen ? (
+            <>
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
                 <div>
@@ -827,23 +829,18 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                     />
                 </div>
             </div>
+            </>
+            ) : (
+                <div className="w-full space-y-6">
+                    <div className="mb-6">
+                        <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+                            Dashboard &rsaquo; Products Management &rsaquo; Products &rsaquo; <span className="font-semibold text-[#8B5E3C]">{editId ? 'Edit Product' : 'New Product'}</span>
+                        </p>
+                        <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">{editId ? 'Edit Product Catalog Item' : 'New Product Catalog Item'}</h1>
+                    </div>
 
-            {/* Product Add/Edit Dialog Full Form Drawer */}
-            {isFormOpen && (
-                <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fade-in">
-                    <div className="w-full max-w-4xl bg-white h-full shadow-2xl flex flex-col animate-slide-left">
-                        {/* Drawer Header */}
-                        <div className="flex items-center justify-between px-8 py-8 border-b border-[#E6DFD4] bg-[#F8F4EC]">
-                            <div>
-                                <h2 className="text-3xl font-serif font-bold text-[#141225] tracking-tight">{editId ? 'Edit Product Catalog Item' : 'New Product Catalog Item'}</h2>
-                            </div>
-                            <button onClick={handleCloseForm} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                            </button>
-                        </div>
-
-                        {/* Drawer Content */}
-                        <form onSubmit={handleSave} noValidate className="flex-1 overflow-y-auto p-6 space-y-8">
+                    <form onSubmit={handleSave} noValidate>
+                        <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
                             {errorMsg && (
                                 <div className="p-4 bg-red-50 text-red-700 text-sm rounded-lg font-medium">
                                     {errorMsg}
@@ -851,11 +848,11 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                             )}
 
                             {/* Section 1: Base details */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📦</span>
-                                    Basic Information
-                                </h3>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📦</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">Basic Information</h2>
+                                </div>
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <Field label="Product Name" required>
@@ -1023,11 +1020,11 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
 
                             {/* Section 2: Custom attributes */}
                             {mappedAttributes.length > 0 && (
-                                <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                    <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                        <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">✨</span>
-                                        Custom Specifications
-                                    </h3>
+                                <div className="space-y-5">
+                                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                        <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">✨</div>
+                                        <h2 className="text-xl font-serif font-bold text-[#141225]">Custom Specifications</h2>
+                                    </div>
                                     <DynamicFormBuilder
                                         mappings={mappedAttributes}
                                         values={formData.attributeValues}
@@ -1038,11 +1035,11 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
 
                             {/* Section 5: Dynamic Variants Management */}
                             {mappedAttributes.some(m => m.attribute?.isVariant) && (
-                                <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                    <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                        <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📑</span>
-                                        Variant Management
-                                    </h3>
+                                <div className="space-y-5">
+                                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                        <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📑</div>
+                                        <h2 className="text-xl font-serif font-bold text-[#141225]">Variant Management</h2>
+                                    </div>
                                     <VariantManagement
                                         variants={formData.variants}
                                         onChange={(updater) => setFormData(prev => ({
@@ -1062,11 +1059,11 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                             )}
 
                             {/* Section 6: SEO */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">🌐</span>
-                                    SEO & Search Indexing
-                                </h3>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">🌐</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">SEO &amp; Search Indexing</h2>
+                                </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <Field label="SEO Custom Title">
                                         <input
@@ -1099,14 +1096,14 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                             </div>
 
                             {/* Form Actions */}
-                            <div className="flex items-center justify-center gap-4 pt-6 pb-2">
+                            <div className="flex items-center justify-between gap-4 pt-4">
                                 <button type="button" onClick={handleCloseForm} className="admin-cancel-btn">CANCEL</button>
                                 <button type="submit" disabled={formLoading} className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-60 text-white px-8 py-3 rounded-full text-[15px] font-bold transition-colors shadow-sm uppercase tracking-wide">
                                     {formLoading ? 'Saving...' : 'SAVE PRODUCT'}
                                 </button>
                             </div>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </div>
             )}
 

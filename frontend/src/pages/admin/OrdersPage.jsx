@@ -1147,7 +1147,7 @@ export default function OrdersPage({ canView = true, canEdit = true, canDelete =
               </div>
             </div>
 
-            <div className="border-t border-[#E6DFD4] p-6 flex justify-end gap-3 bg-gray-50 shrink-0">
+            <div className="border-t border-[#E6DFD4] p-6 flex items-center justify-between gap-3 bg-gray-50 shrink-0">
               <button
                 onClick={closeEditModal}
                 className="admin-cancel-btn"

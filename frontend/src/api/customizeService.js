@@ -85,6 +85,12 @@ export const customizeService = {
       'Failed to update request status'
     );
   },
+  updateRequest: async (id, data) => {
+    return await withAuthRetry(
+      (config) => axios.put(`${API_URL}/customize/admin/requests/${id}`, data, config),
+      'Failed to update customize request'
+    );
+  },
   deleteRequest: async (id) => {
     return await withAuthRetry(
       (config) => axios.delete(`${API_URL}/customize/admin/requests/${id}`, config),

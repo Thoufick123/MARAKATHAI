@@ -233,6 +233,109 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
 
     const inputCls = 'w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-colors';
 
+    if (isFormOpen && !viewMode) {
+        return (
+            <div className="flex-1 overflow-y-auto p-8 space-y-6">
+                <div className="mb-6">
+                    <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+                        Dashboard &rsaquo; Catalog Management &rsaquo; GST Rules &rsaquo; <span className="font-semibold text-[#8B5E3C]">{editMode ? 'Edit GST Rule' : 'New GST Rule'}</span>
+                    </p>
+                    <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">
+                        {editMode ? 'Edit GST Rule' : 'New GST Rule'}
+                    </h1>
+                </div>
+
+                <form onSubmit={handleSubmit}>
+                    <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
+                        <div>
+                            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">
+                                    📋
+                                </div>
+                                <h2 className="text-xl font-serif font-bold text-[#141225]">Rule Information</h2>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
+                                        GST Name <span className="text-red-500 text-lg ml-1">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. IGST 18%"
+                                        className={inputCls + ' bg-white'}
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                        autoFocus
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
+                                        GST Percentage <span className="text-red-500 text-lg ml-1">*</span>
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            placeholder="18"
+                                            className={inputCls + ' pr-10 bg-white'}
+                                            value={formData.percentage}
+                                            onChange={(e) => setFormData({ ...formData, percentage: e.target.value })}
+                                        />
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">%</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
+                                        HSN No
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. 6109"
+                                        className={inputCls + ' bg-white'}
+                                        value={formData.hsnNo}
+                                        onChange={(e) => setFormData({ ...formData, hsnNo: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="flex items-center gap-3 pt-6">
+                                    <input
+                                        type="checkbox"
+                                        id="isActive"
+                                        checked={formData.isActive}
+                                        onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                                        className="w-5 h-5 text-[#8B5E3C] border-[#E6DFD4] rounded focus:ring-[#8B5E3C] accent-[#8B5E3C] cursor-pointer"
+                                    />
+                                    <label htmlFor="isActive" className="text-sm font-bold text-gray-700 cursor-pointer select-none">
+                                        Rule is Active
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-4 pt-4">
+                            <button
+                                type="button"
+                                onClick={handleCloseForm}
+                                className="admin-cancel-btn"
+                            >
+                                CANCEL
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={saving}
+                                className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-60 text-white px-8 py-3 rounded-full text-[15px] font-bold transition-colors shadow-sm uppercase tracking-wide"
+                            >
+                                {saving ? 'SAVING...' : 'SAVE RULE'}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        );
+    }
+
     return (
         <>
         <div className="flex-1 overflow-y-auto p-8 space-y-6">
@@ -380,21 +483,18 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                 </div>
             </div>
 
-            {/* GST Rule View Popup / Add-Edit Drawer */}
-            {isFormOpen && (
+            {/* GST Rule View Popup */}
+            {isFormOpen && viewMode && (
                 <div
-                    onClick={(e) => { if (viewMode && e.target === e.currentTarget) handleCloseForm(); }}
-                    className={`fixed inset-0 z-50 flex bg-black/40 backdrop-blur-xs animate-fade-in ${viewMode ? 'items-center justify-center p-4' : 'justify-end'}`}
+                    onClick={(e) => { if (e.target === e.currentTarget) handleCloseForm(); }}
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in"
                 >
-                    <div className={viewMode
-                        ? 'w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden'
-                        : 'w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-slide-left'
-                    }>
+                    <div className="w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
                         {/* Header */}
-                        <div className={`flex items-center justify-between border-b border-[#E6DFD4] bg-[#F8F4EC] ${viewMode ? 'px-6 py-5' : 'px-8 py-8'}`}>
+                        <div className="flex items-center justify-between border-b border-[#E6DFD4] bg-[#F8F4EC] px-6 py-5">
                             <div>
-                                <h2 className={`${viewMode ? 'text-2xl' : 'text-3xl'} font-serif font-bold text-[#141225] tracking-tight`}>
-                                    {viewMode ? 'View GST Rule' : editMode ? 'Edit GST Rule' : 'New GST Rule'}
+                                <h2 className="text-2xl font-serif font-bold text-[#141225] tracking-tight">
+                                    View GST Rule
                                 </h2>
                             </div>
                             <button onClick={handleCloseForm} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
@@ -402,7 +502,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className={`flex-1 overflow-y-auto ${viewMode ? 'p-6 space-y-6' : 'p-8 space-y-8'}`}>
+                        <div className="flex-1 overflow-y-auto p-6 space-y-6">
                             <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
                                 <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
                                     <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📋</span>
@@ -470,26 +570,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                     </div>
                                 )}
                             </div>
-
-                            {!viewMode && (
-                                <div className="flex items-center justify-center gap-4 pt-6 pb-2">
-                                    <button
-                                        type="button"
-                                        onClick={handleCloseForm}
-                                        className="admin-cancel-btn"
-                                    >
-                                        CANCEL
-                                    </button>
-                                    <button
-                                        type="submit"
-                                        disabled={saving}
-                                        className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-60 text-white px-8 py-3 rounded-full text-[15px] font-bold transition-colors shadow-sm uppercase tracking-wide"
-                                    >
-                                        {saving ? 'SAVING...' : 'SAVE RULE'}
-                                    </button>
-                                </div>
-                            )}
-                        </form>
+                        </div>
                     </div>
                 </div>
             )}

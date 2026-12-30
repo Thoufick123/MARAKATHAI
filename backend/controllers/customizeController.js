@@ -161,6 +161,44 @@ const updateRequestStatus = async (req, res) => {
   }
 };
 
+// @desc    Update customize request details and status
+// @route   PUT /api/customize/admin/requests/:id
+// @access  Private/Admin
+const updateRequest = async (req, res) => {
+  try {
+    const request = await CustomizeRequest.findById(req.params.id);
+    if (!request) return res.status(404).json({ message: 'Request not found' });
+
+    const { status, rejectionReason, customerInfo, shippingAddress, productDetails } = req.body;
+
+    if (status) {
+      if (!['Pending', 'Approved', 'Rejected'].includes(status)) {
+        return res.status(400).json({ message: 'Invalid status' });
+      }
+      if (status === 'Rejected' && !String(rejectionReason || '').trim()) {
+        return res.status(400).json({ message: 'Rejection reason is required when rejecting' });
+      }
+      request.status = status;
+      request.rejectionReason = status === 'Rejected' ? String(rejectionReason).trim() : undefined;
+    }
+
+    if (customerInfo && typeof customerInfo === 'object') {
+      request.customerInfo = { ...request.customerInfo, ...customerInfo };
+    }
+    if (shippingAddress && typeof shippingAddress === 'object') {
+      request.shippingAddress = { ...request.shippingAddress, ...shippingAddress };
+    }
+    if (productDetails !== undefined) {
+      request.productDetails = productDetails;
+    }
+
+    const updated = await request.save();
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to update customize request', error: error.message });
+  }
+};
+
 // @desc    Delete customize request
 // @route   DELETE /api/customize/admin/requests/:id
 // @access  Private/Admin
@@ -184,5 +222,6 @@ module.exports = {
   getMyRequests,
   getAllRequests,
   updateRequestStatus,
+  updateRequest,
   deleteRequest,
 };

@@ -27,7 +27,13 @@ export const bulkOrderService = {
 
   /** Fetch all bulk orders (admin only) */
   getAllBulkOrders: async () => {
-    const res = await apiClient.get(PREFIX);
+    const res = await apiClient.get(PREFIX, { cache: false });
+    return res.data;
+  },
+
+  /** Update bulk order details and status (admin only) */
+  updateBulkOrder: async (id, data) => {
+    const res = await apiClient.put(`${PREFIX}/${id}`, data);
     return res.data;
   },
 

@@ -7,7 +7,7 @@ import Pagination from '../../../components/common/Pagination';
 import {
   Users, ShoppingBag, TrendingUp, IndianRupee, Search, Download,
   ChevronDown, ChevronUp, Eye, Package, RefreshCw, Calendar, Phone, Mail,
-  ArrowUpDown, ArrowLeft, Star, Pencil, Trash2, X
+  ArrowUpDown, ArrowLeft, Star, SquarePen, Trash2, X
 } from 'lucide-react';
 import { BsBagHeart } from "react-icons/bs";
 
@@ -457,10 +457,10 @@ export default function CustomerManagementPage({ canEdit = true, canDelete = tru
                                 setEditingCustomer(c);
                                 setEditForm({ name: c.name || '', email: c.email || '', phone: c.phone || '' });
                               }}
-                              className="p-1.5 rounded-lg text-[#8B5E3C] hover:bg-[#F8F4EC] transition-colors"
+                              className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
                               title="Edit Customer"
                             >
-                              <Pencil size={16} />
+                              <SquarePen size={16} />
                             </button>
                           )}
                           {canDelete && (

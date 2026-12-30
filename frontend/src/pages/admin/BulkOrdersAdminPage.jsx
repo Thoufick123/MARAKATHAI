@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ActiveBadge, RequestBadge, OrderBadge } from '../../components/admin/CommonComponents';
-import { Plus, Eye, X, Filter, FileText, PackageX, User, Building, MapPin, Mail, Phone, Calendar, Download, Search, Clock, RefreshCw, Check, ChevronLeft, ChevronRight, Package, Trash2 } from 'lucide-react';
+import { Plus, Eye, SquarePen, X, Filter, FileText, PackageX, User, Building, MapPin, Mail, Phone, Calendar, Download, Search, Clock, RefreshCw, Check, ChevronLeft, ChevronRight, Package, Trash2 } from 'lucide-react';
 import Pagination from '../../components/common/Pagination';
 import toast from 'react-hot-toast';
 import { bulkOrderService } from '../../api/bulkOrderService';
@@ -20,6 +20,13 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
 
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
   const [viewingOrder, setViewingOrder] = useState(null);
+
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingOrder, setEditingOrder] = useState(null);
+  const [editStatus, setEditStatus] = useState('Pending');
+  const [editRejectionReason, setEditRejectionReason] = useState('');
+  const [editCustomFields, setEditCustomFields] = useState([]);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const abortRef = useRef(null);
 
@@ -96,6 +103,47 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
   const handleViewClick = (order) => {
     setViewingOrder(order);
     setIsViewModalOpen(true);
+  };
+
+  const handleEditClick = (order) => {
+    setEditingOrder(order);
+    setEditStatus(order.status || 'Pending');
+    setEditRejectionReason(order.rejectionReason || '');
+    setEditCustomFields(
+      Array.isArray(order.customFields)
+        ? order.customFields.map(cf => ({ ...cf }))
+        : []
+    );
+    setIsEditModalOpen(true);
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingOrder) return;
+    if (editStatus === 'Rejected' && !editRejectionReason.trim()) {
+      toast.error('Please provide a reason for rejection');
+      return;
+    }
+    setSavingEdit(true);
+    try {
+      const data = await bulkOrderService.updateBulkOrder(editingOrder._id, {
+        status: editStatus,
+        rejectionReason: editStatus === 'Rejected' ? editRejectionReason.trim() : '',
+        customFields: editCustomFields,
+      });
+      if (data.success) {
+        toast.success('Bulk order updated successfully');
+        setIsEditModalOpen(false);
+        setEditingOrder(null);
+        fetchOrders();
+      } else {
+        toast.error(data.message || 'Failed to update bulk order');
+      }
+    } catch (err) {
+      toast.error(err.message || 'Failed to update bulk order');
+    } finally {
+      setSavingEdit(false);
+    }
   };
 
   const handleBulkDelete = async () => {
@@ -332,6 +380,15 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
                         >
                           <Eye size={16} />
                         </button>
+                        {canEdit && (
+                          <button
+                            onClick={() => handleEditClick(order)}
+                            className="text-blue-600 hover:text-blue-700 transition-colors flex items-center justify-center"
+                            title="Edit Bulk Order"
+                          >
+                            <SquarePen size={16} />
+                          </button>
+                        )}
                         {(!order.status || order.status === 'Pending') && canEdit && (
                           <>
                             <button
@@ -535,6 +592,151 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Edit Modal ────────────────────────────────────────────────── */}
+      {isEditModalOpen && editingOrder && (
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setIsEditModalOpen(false); }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs animate-fade-in p-4"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-6 py-5 border-b border-[#E6DFD4] flex justify-between items-center bg-[#F8F4EC]">
+              <h2 className="text-2xl font-serif font-bold text-[#141225] tracking-tight">Edit Bulk Order</h2>
+              <button onClick={() => setIsEditModalOpen(false)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="flex-1 overflow-y-auto p-6 space-y-6">
+              {/* Order Summary */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-5">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#8B5E3C] mb-1">Order ID</p>
+                  <p className="text-sm font-bold text-[#141225]">{editingOrder.displayId}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#8B5E3C] mb-1">Date</p>
+                  <p className="text-sm font-semibold text-[#141225]">{new Date(editingOrder.createdAt).toLocaleString()}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#8B5E3C] mb-1">Product</p>
+                  <p className="text-sm font-semibold text-[#141225]">{editingOrder.product?.name || 'Not Specified'}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#8B5E3C] mb-1">Category / Sub-Category</p>
+                  <p className="text-sm text-[#6D625C]">{editingOrder.category?.name || 'N/A'} / {editingOrder.subCategory?.name || 'N/A'}</p>
+                </div>
+              </div>
+
+              {/* Approval / Rejection Status */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-2">
+                    Order Status
+                  </label>
+                  <div className="flex flex-wrap gap-3">
+                    {['Pending', 'Approved', 'Rejected'].map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setEditStatus(st)}
+                        className={`px-5 py-2 rounded-full text-sm font-bold border transition-colors ${
+                          editStatus === st
+                            ? st === 'Approved'
+                              ? 'bg-emerald-600 text-white border-emerald-600'
+                              : st === 'Rejected'
+                              ? 'bg-red-600 text-white border-red-600'
+                              : 'bg-[#8B5E3C] text-white border-[#8B5E3C]'
+                            : 'bg-white text-gray-700 border-[#E6DFD4] hover:bg-[#F8F4EC]'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {editStatus === 'Rejected' && (
+                  <div>
+                    <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
+                      Rejection Reason <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      rows={2}
+                      required
+                      value={editRejectionReason}
+                      onChange={(e) => setEditRejectionReason(e.target.value)}
+                      placeholder="Enter reason for rejecting this bulk order..."
+                      className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 bg-white"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Editable Custom Fields */}
+              {editCustomFields.length > 0 && (
+                <div className="space-y-4">
+                  <h3 className="text-[15px] font-serif font-bold text-[#3E2723] border-b border-[#F0EAE2] pb-2">
+                    Custom Field Details
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {editCustomFields.map((field, idx) => (
+                      <div key={idx}>
+                        <label className="block text-sm font-bold text-[#3E2723] mb-1.5">
+                          {field.label}
+                        </label>
+                        {typeof field.value === 'boolean' ? (
+                          <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer pt-1">
+                            <input
+                              type="checkbox"
+                              checked={!!field.value}
+                              onChange={(e) => {
+                                const updated = [...editCustomFields];
+                                updated[idx] = { ...updated[idx], value: e.target.checked };
+                                setEditCustomFields(updated);
+                              }}
+                              className="w-4 h-4 accent-[#8B5E3C] rounded"
+                            />
+                            {field.value ? 'Yes' : 'No'}
+                          </label>
+                        ) : (
+                          <input
+                            type="text"
+                            value={field.value ?? ''}
+                            onChange={(e) => {
+                              const updated = [...editCustomFields];
+                              updated[idx] = { ...updated[idx], value: e.target.value };
+                              setEditCustomFields(updated);
+                            }}
+                            className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 bg-white"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-4 pt-4 border-t border-[#F0EAE2]">
+                <button
+                  type="button"
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="admin-cancel-btn"
+                >
+                  CANCEL
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="flex items-center gap-2 bg-[#8B5E3C] hover:bg-[#7a5234] disabled:opacity-60 text-white px-8 py-3 rounded-full text-[15px] font-bold transition-colors shadow-sm"
+                >
+                  {savingEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

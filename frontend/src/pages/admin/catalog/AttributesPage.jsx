@@ -372,6 +372,8 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
 
     return (
         <div className="p-4 w-full space-y-6">
+            {!isFormOpen ? (
+            <>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
                     <p className="text-[13px] md:text-sm font-serif text-white mb-1">
@@ -582,22 +584,18 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                     />
                 </div>
             </div>
+            </>
+            ) : (
+                <div className="w-full space-y-6">
+                    <div className="mb-6">
+                        <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+                            Dashboard &rsaquo; Catalog Management &rsaquo; Attributes &rsaquo; <span className="font-semibold text-[#8B5E3C]">{editId ? 'Edit Attribute' : 'Create Attribute'}</span>
+                        </p>
+                        <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">{editId ? 'Edit Attribute' : 'Create Attribute'}</h1>
+                    </div>
 
-
-            {/* Create/Edit Attribute Form Drawer */}
-            {isFormOpen && (
-                <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm" onClick={() => navigate('/admin/catalog/attributes')}>
-                    <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col animate-slide-left" onClick={e => e.stopPropagation()}>
-                        <div className="flex items-center justify-between px-8 py-8 border-b border-[#E6DFD4] bg-[#F8F4EC]">
-                            <div>
-                                <h2 className="text-3xl font-serif font-bold text-[#141225] tracking-tight">{editId ? 'Edit Attribute' : 'Create Attribute'}</h2>
-                            </div>
-                            <button onClick={() => navigate('/admin/catalog/attributes')} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSave} className="flex-1 overflow-y-auto p-6 space-y-6">
+                    <form onSubmit={handleSave}>
+                        <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
                             {errorMsg && (
                                 <div className="p-4 bg-red-50 text-red-700 text-sm rounded-lg font-medium">
                                     {errorMsg}
@@ -605,11 +603,11 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                             )}
 
                             {/* Classification */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📂</span>
-                                    Classification
-                                </h3>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📂</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">Classification</h2>
+                                </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <Field label="Category" required>
                                         <select required value={formData.category} onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value, subCategory: '' }))} className={inputCls + ' bg-white'}>
@@ -627,11 +625,11 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                             </div>
 
                             {/* Basic Info */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📦</span>
-                                    Attribute Details
-                                </h3>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📦</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">Attribute Details</h2>
+                                </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <Field label="Attribute Name" required>
                                         <input type="text" required value={formData.name} onChange={(e) => {
@@ -644,22 +642,24 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                                         <input type="text" required value={formData.code} onChange={(e) => setFormData(prev => ({ ...prev, code: e.target.value }))} placeholder="e.g. TOY_MATERIAL" className={inputCls + ' font-mono'} />
                                     </Field>
                                 </div>
-                                <Field label="Input Format / Type" required>
-                                    <select value={formData.type} onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value, values: [] }))} className={inputCls + ' bg-white'}>
-                                        {inputTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                                    </select>
-                                </Field>
-                                <Field label="Description">
-                                    <textarea rows={2} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} placeholder="Add explanatory text below the input field..." className={inputCls} />
-                                </Field>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <Field label="Input Format / Type" required>
+                                        <select value={formData.type} onChange={(e) => setFormData(prev => ({ ...prev, type: e.target.value, values: [] }))} className={inputCls + ' bg-white'}>
+                                            {inputTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                                        </select>
+                                    </Field>
+                                    <Field label="Description">
+                                        <textarea rows={2} value={formData.description} onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))} placeholder="Add explanatory text below the input field..." className={inputCls} />
+                                    </Field>
+                                </div>
                             </div>
 
                             {/* Settings & Flags */}
-                            <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                    <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">⚙️</span>
-                                    Settings & Flags
-                                </h3>
+                            <div className="space-y-5">
+                                <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                    <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">⚙️</div>
+                                    <h2 className="text-xl font-serif font-bold text-[#141225]">Settings &amp; Flags</h2>
+                                </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <Field label="Display Order">
                                         <input type="text" inputMode="numeric" min="1" value={formData.displayOrder} onChange={(e) => setFormData(prev => ({ ...prev, displayOrder: e.target.value }))} className={inputCls} />
@@ -686,11 +686,11 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
 
                             {/* Options manager */}
                             {hasOptionsList && (
-                                <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                                    <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                                        <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📋</span>
-                                        Value Options / Picklist
-                                    </h3>
+                                <div className="space-y-5">
+                                    <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                                        <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📋</div>
+                                        <h2 className="text-xl font-serif font-bold text-[#141225]">Value Options / Picklist</h2>
+                                    </div>
 
                                     <div className="flex gap-2 items-center">
                                         <input
@@ -733,7 +733,7 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                                 </div>
                             )}
 
-                            <div className="flex items-center justify-center gap-4 pt-6 pb-2">
+                            <div className="flex items-center justify-between gap-4 pt-4">
                                 <button type="button" onClick={() => navigate('/admin/catalog/attributes')} className="admin-cancel-btn">
                                     CANCEL
                                 </button>
@@ -741,8 +741,8 @@ export const AttributesPage = ({ canCreate = true, canEdit = true, canDelete = t
                                     {formLoading ? 'Saving...' : 'SAVE ATTRIBUTE'}
                                 </button>
                             </div>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </div>
             )}
 

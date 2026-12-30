@@ -177,6 +177,213 @@ export default function CustomizeFieldManager({ canCreate = true, canEdit = true
     return <div className="flex-1 overflow-y-auto p-8 flex items-center justify-center text-[#8B5E3C]">Loading...</div>;
   }
 
+  if (showAddModal) {
+    return (
+      <div className="flex-1 overflow-y-auto p-8 space-y-6">
+        <div className="mb-6">
+          <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+            Dashboard &rsaquo; Customize Order &rsaquo; Form Fields Builder &rsaquo; <span className="font-semibold text-[#8B5E3C]">Create New Field</span>
+          </p>
+          <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Create New Field</h1>
+        </div>
+
+        <form id="addFieldForm" onSubmit={handleAddField}>
+          <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📋</div>
+                <h2 className="text-xl font-serif font-bold text-[#141225]">Field Configuration</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Label <span className="text-red-500">*</span></label>
+                  <input
+                    type="text"
+                    required
+                    value={newField.label}
+                    onChange={(e) => setNewField({ ...newField, label: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
+                    placeholder="e.g. Wood Type, Product Name, Gift Wrap"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Type <span className="text-red-500">*</span></label>
+                  <select
+                    value={newField.type}
+                    onChange={(e) => setNewField({ ...newField, type: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
+                  >
+                    <option value="text">Text Input</option>
+                    <option value="dropdown">Dropdown</option>
+                    <option value="checkbox">Checkbox</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Requirement</label>
+                  <select
+                    value={newField.isRequired ? 'yes' : 'no'}
+                    onChange={(e) => setNewField({ ...newField, isRequired: e.target.value === 'yes' })}
+                    className="w-full px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
+                  >
+                    <option value="yes">Required</option>
+                    <option value="no">Optional</option>
+                  </select>
+                </div>
+              </div>
+
+              {newField.type === 'dropdown' && (
+                <div className="bg-[#F8F4EC] p-6 rounded-xl space-y-4 border border-[#E9DED3]">
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723]">Dropdown Options</label>
+                  {newField.options.map((opt, idx) => (
+                    <div key={idx} className="flex gap-3">
+                      <input
+                        type="text"
+                        value={opt}
+                        onChange={(e) => updateOption(idx, e.target.value)}
+                        placeholder={`Option ${idx + 1}`}
+                        className="flex-1 px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeOption(idx)}
+                        disabled={newField.options.length === 1}
+                        className="p-2.5 text-red-500 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
+                      >
+                        <Trash className="w-5 h-5" />
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={addOption}
+                    className="text-sm font-bold text-[#8B5E3C] hover:text-[#7a5234] flex items-center gap-1 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" /> Add Option
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-4 pt-4">
+              <button type="button" onClick={() => setShowAddModal(false)} className="admin-cancel-btn">CANCEL</button>
+              <button type="submit" disabled={adding} className="admin-btn">{adding ? 'Saving...' : 'SAVE FIELD'}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
+  if (showEditModal && editingField) {
+    return (
+      <div className="flex-1 overflow-y-auto p-8 space-y-6">
+        <div className="mb-6">
+          <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+            Dashboard &rsaquo; Customize Order &rsaquo; Form Fields Builder &rsaquo; <span className="font-semibold text-[#8B5E3C]">Edit Field</span>
+          </p>
+          <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Edit Field</h1>
+        </div>
+
+        <form id="editFieldForm" onSubmit={handleUpdateField}>
+          <div className="bg-white rounded-[20px] shadow-sm p-8 md:p-10 space-y-8">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#F0EAE2]">
+                <div className="w-9 h-9 bg-[#F8F4EC] rounded-lg flex items-center justify-center text-sm font-semibold text-[#70482B]">📋</div>
+                <h2 className="text-xl font-serif font-bold text-[#141225]">Field Configuration</h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Label <span className="text-red-500">*</span></label>
+                  <input
+                    type="text"
+                    required
+                    value={editingField.label}
+                    onChange={(e) => setEditingField({ ...editingField, label: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
+                    placeholder="e.g. Wood Type, Product Name, Gift Wrap"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Type <span className="text-red-500">*</span></label>
+                  <select
+                    value={editingField.type}
+                    onChange={(e) => setEditingField({ ...editingField, type: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
+                  >
+                    <option value="text">Text Input</option>
+                    <option value="dropdown">Dropdown</option>
+                    <option value="checkbox">Checkbox</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Requirement</label>
+                  <select
+                    value={editingField.isRequired ? 'yes' : 'no'}
+                    onChange={(e) => setEditingField({ ...editingField, isRequired: e.target.value === 'yes' })}
+                    className="w-full px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
+                  >
+                    <option value="yes">Required</option>
+                    <option value="no">Optional</option>
+                  </select>
+                </div>
+              </div>
+
+              {editingField.type === 'dropdown' && (
+                <div className="bg-[#F8F4EC] p-6 rounded-xl space-y-4 border border-[#E9DED3]">
+                  <label className="block text-[15px] font-serif font-bold text-[#3E2723]">Dropdown Options</label>
+                  {editingField.options.map((opt, idx) => (
+                    <div key={idx} className="flex gap-3">
+                      <input
+                        type="text"
+                        value={opt}
+                        onChange={(e) => {
+                          const newOpts = [...editingField.options];
+                          newOpts[idx] = e.target.value;
+                          setEditingField({ ...editingField, options: newOpts });
+                        }}
+                        placeholder={`Option ${idx + 1}`}
+                        className="flex-1 px-4 py-2.5 bg-white border border-[#E6DFD4] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newOpts = editingField.options.filter((_, i) => i !== idx);
+                          setEditingField({ ...editingField, options: newOpts });
+                        }}
+                        disabled={editingField.options.length === 1}
+                        className="p-2.5 text-red-500 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
+                      >
+                        <Trash className="w-5 h-5" />
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingField({ ...editingField, options: [...editingField.options, ''] });
+                    }}
+                    className="text-sm font-bold text-[#8B5E3C] hover:text-[#7a5234] flex items-center gap-1 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" /> Add Option
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-4 pt-4">
+              <button type="button" onClick={() => setShowEditModal(false)} className="admin-cancel-btn">CANCEL</button>
+              <button type="submit" disabled={adding} className="admin-btn">{adding ? 'Saving...' : 'SAVE CHANGES'}</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 overflow-y-auto p-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
@@ -321,242 +528,6 @@ export default function CustomizeFieldManager({ canCreate = true, canEdit = true
         </div>
       </div>
 
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-slide-left">
-            <div className="px-6 py-5 border-b border-[#E9DED3] bg-[#FDFBF7] flex items-center justify-between sticky top-0 z-10">
-              <h2 className="text-3xl font-serif font-bold text-[#141225] tracking-tight">Create New Field</h2>
-              <button onClick={() => setShowAddModal(false)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-
-            <form id="addFieldForm" onSubmit={handleAddField} className="flex-1 overflow-y-auto p-6 space-y-8 bg-white">
-              <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                  <span className="w-6 h-6 flex items-center justify-center text-sm font-semibold text-gray-800">📋</span>
-                  Field Configuration
-                </h3>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Label <span className="text-red-500">*</span></label>
-                    <input
-                      type="text"
-                      required
-                      value={newField.label}
-                      onChange={(e) => setNewField({ ...newField, label: e.target.value })}
-                      className="w-full px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
-                      placeholder="e.g. Wood Type, Product Name, Gift Wrap"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Type <span className="text-red-500">*</span></label>
-                      <select
-                        value={newField.type}
-                        onChange={(e) => setNewField({ ...newField, type: e.target.value })}
-                        className="w-full px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
-                      >
-                        <option value="text">Text Input</option>
-                        <option value="dropdown">Dropdown</option>
-                        <option value="checkbox">Checkbox</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Requirement</label>
-                      <select
-                        value={newField.isRequired ? 'yes' : 'no'}
-                        onChange={(e) => setNewField({ ...newField, isRequired: e.target.value === 'yes' })}
-                        className="w-full px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
-                      >
-                        <option value="yes">Required</option>
-                        <option value="no">Optional</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {newField.type === 'dropdown' && (
-                    <div className="bg-[#F8F4EC] p-6 rounded-xl space-y-4 border border-[#E9DED3]">
-                      <label className="block text-[15px] font-serif font-bold text-[#3E2723]">Dropdown Options</label>
-                      {newField.options.map((opt, idx) => (
-                        <div key={idx} className="flex gap-3">
-                          <input
-                            type="text"
-                            value={opt}
-                            onChange={(e) => updateOption(idx, e.target.value)}
-                            placeholder={`Option ${idx + 1}`}
-                            className="flex-1 px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
-                            required
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeOption(idx)}
-                            disabled={newField.options.length === 1}
-                            className="p-3 text-red-500 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
-                          >
-                            <Trash className="w-5 h-5" />
-                          </button>
-                        </div>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={addOption}
-                        className="text-[15px] font-bold text-[#8B5E3C] hover:text-[#7a5234] flex items-center gap-1 transition-colors"
-                      >
-                        <Plus className="w-4 h-4" /> Add Option
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </form>
-
-            <div className="p-6 border-t border-[#E9DED3] bg-[#FDFBF7] flex justify-end gap-3 sticky bottom-0 z-10">
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className="admin-cancel-btn"
-              >
-                CANCEL
-              </button>
-              <button
-                type="submit"
-                form="addFieldForm"
-                disabled={adding}
-                className="admin-btn"
-              >
-                {adding ? 'Saving...' : 'SAVE FIELD'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showEditModal && editingField && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-slide-left">
-            <div className="px-6 py-5 border-b border-[#E9DED3] bg-[#FDFBF7] flex items-center justify-between sticky top-0 z-10">
-              <h2 className="text-3xl font-serif font-bold text-[#141225] tracking-tight">Edit Field</h2>
-              <button onClick={() => setShowEditModal(false)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-
-            <form id="editFieldForm" onSubmit={handleUpdateField} className="flex-1 overflow-y-auto p-6 space-y-8 bg-white">
-              <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
-                <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
-                  <span className="w-6 h-6 flex items-center justify-center text-sm font-semibold text-gray-800">📋</span>
-                  Field Configuration
-                </h3>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Label <span className="text-red-500">*</span></label>
-                    <input
-                      type="text"
-                      required
-                      value={editingField.label}
-                      onChange={(e) => setEditingField({ ...editingField, label: e.target.value })}
-                      className="w-full px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
-                      placeholder="e.g. Wood Type, Product Name, Gift Wrap"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Field Type <span className="text-red-500">*</span></label>
-                      <select
-                        value={editingField.type}
-                        onChange={(e) => setEditingField({ ...editingField, type: e.target.value })}
-                        className="w-full px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
-                      >
-                        <option value="text">Text Input</option>
-                        <option value="dropdown">Dropdown</option>
-                        <option value="checkbox">Checkbox</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">Requirement</label>
-                      <select
-                        value={editingField.isRequired ? 'yes' : 'no'}
-                        onChange={(e) => setEditingField({ ...editingField, isRequired: e.target.value === 'yes' })}
-                        className="w-full px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all appearance-none"
-                      >
-                        <option value="yes">Required</option>
-                        <option value="no">Optional</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {editingField.type === 'dropdown' && (
-                    <div className="bg-[#F8F4EC] p-6 rounded-xl space-y-4 border border-[#E9DED3]">
-                      <label className="block text-[15px] font-serif font-bold text-[#3E2723]">Dropdown Options</label>
-                      {editingField.options.map((opt, idx) => (
-                        <div key={idx} className="flex gap-3">
-                          <input
-                            type="text"
-                            value={opt}
-                            onChange={(e) => {
-                              const newOpts = [...editingField.options];
-                              newOpts[idx] = e.target.value;
-                              setEditingField({ ...editingField, options: newOpts });
-                            }}
-                            placeholder={`Option ${idx + 1}`}
-                            className="flex-1 px-4 py-3 bg-white border border-[#E6DFD4] rounded-xl text-[15px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 focus:border-[#8B5E3C] transition-all"
-                            required
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const newOpts = editingField.options.filter((_, i) => i !== idx);
-                              setEditingField({ ...editingField, options: newOpts });
-                            }}
-                            disabled={editingField.options.length === 1}
-                            className="p-3 text-red-500 hover:bg-red-50 rounded-xl transition-colors disabled:opacity-50"
-                          >
-                            <Trash className="w-5 h-5" />
-                          </button>
-                        </div>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingField({ ...editingField, options: [...editingField.options, ''] });
-                        }}
-                        className="text-[15px] font-bold text-[#8B5E3C] hover:text-[#7a5234] flex items-center gap-1 transition-colors"
-                      >
-                        <Plus className="w-4 h-4" /> Add Option
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </form>
-
-            <div className="p-6 border-t border-[#E9DED3] bg-[#FDFBF7] flex justify-end gap-3 sticky bottom-0 z-10">
-              <button
-                type="button"
-                onClick={() => setShowEditModal(false)}
-                className="admin-cancel-btn"
-              >
-                CANCEL
-              </button>
-              <button
-                type="submit"
-                form="editFieldForm"
-                disabled={adding}
-                className="admin-btn"
-              >
-                {adding ? 'Saving...' : 'SAVE CHANGES'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    
-      
       <ConfirmDialog
         isOpen={!!deleteId}
         onClose={() => setDeleteId(null)}

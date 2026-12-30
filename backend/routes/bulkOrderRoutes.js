@@ -6,6 +6,7 @@ const {
   getAllBulkOrders,
   getMyBulkOrders,
   updateBulkOrderStatus,
+  updateBulkOrder,
   deleteBulkOrder
 } = require('../controllers/bulkOrderController');
 
@@ -32,6 +33,7 @@ router.route('/')
 router.get('/my-requests', protect, getMyBulkOrders);
 
 router.put('/:id/status', protect, authorize('admin'), updateBulkOrderStatus);
+router.put('/:id', protect, authorize('admin'), updateBulkOrder);
 router.delete('/:id', protect, authorize('admin'), deleteBulkOrder);
 
 module.exports = router;
