@@ -244,6 +244,13 @@ export const adminService = {
     );
   },
 
+  updateGiftOrderDetails: async (id, data) => {
+    return withAuthRetry(
+      (config) => axios.put(`${API_URL}/orders/${id}/details`, data, config),
+      'Failed to update gift order details'
+    );
+  },
+
   deleteGiftOrder: async (id) => {
     return withAuthRetry(
       (config) => axios.delete(`${API_URL}/orders/${id}`, config),

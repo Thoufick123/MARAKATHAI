@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { adminService } from '../../api/adminService';
 import { toast } from 'react-hot-toast';
 import CustomCalendar from '../../components/CustomCalendar';
@@ -17,7 +16,6 @@ import ConfirmDialog from '../../components/admin/ConfirmDialog';
 import ViewRecordModal from '../../components/admin/ViewRecordModal';
 
 export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate = true, canEdit = true, canDelete = true }) {
-  const navigate = useNavigate();
   const [deleteId, setDeleteId] = useState(null);
   const [viewRule, setViewRule] = useState(null);
   const handleDeleteConfirm = async () => {
@@ -49,6 +47,39 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [deleteOrderId, setDeleteOrderId] = useState(null);
+  const [editingGiftOrder, setEditingGiftOrder] = useState(null);
+  const [isEditingGiftShipping, setIsEditingGiftShipping] = useState(false);
+  const [editGiftForm, setEditGiftForm] = useState({ status: 'Pending', shippingAddress: {} });
+  const [savingGiftOrder, setSavingGiftOrder] = useState(false);
+
+  const openEditGiftOrder = (order) => {
+    setEditingGiftOrder(order);
+    setIsEditingGiftShipping(false);
+    setEditGiftForm({
+      status: order.status || 'Pending',
+      shippingAddress: order.shippingAddress ? { ...order.shippingAddress } : {},
+    });
+  };
+
+  const handleSaveGiftOrder = async () => {
+    if (!editingGiftOrder) return;
+    setSavingGiftOrder(true);
+    try {
+      await adminService.updateGiftOrderDetails(editingGiftOrder._id, {
+        shippingAddress: editGiftForm.shippingAddress,
+      });
+      if (editGiftForm.status && editGiftForm.status !== editingGiftOrder.status) {
+        await adminService.updateGiftOrderStatus(editingGiftOrder._id, editGiftForm.status);
+      }
+      toast.success('Gift order updated successfully');
+      setEditingGiftOrder(null);
+      fetchData();
+    } catch (err) {
+      toast.error(err.message || 'Failed to update gift order');
+    } finally {
+      setSavingGiftOrder(false);
+    }
+  };
 
   // Pagination state
   const ITEMS_PER_PAGE = 10;
@@ -441,7 +472,201 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
       )}
 
 
-      {activeTab === 'orders' && (
+      {activeTab === 'orders' && editingGiftOrder && (
+        <div className="flex flex-col min-h-[calc(100vh-8rem)]">
+          <div className="flex items-center justify-between mb-6 shrink-0">
+            <div>
+              <p className="text-[13px] md:text-sm font-serif text-white mb-1">
+                Dashboard &rsaquo; Gift &amp; Card &rsaquo; Gift Orders &rsaquo; <span className="font-semibold text-[#8B5E3C]">Edit</span>
+              </p>
+              <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Edit Order Details</h1>
+              <p className="text-sm text-gray-500 mt-1">Update information for order #{formatOrderId(editingGiftOrder)}</p>
+            </div>
+            <button onClick={() => setEditingGiftOrder(null)} className="admin-btn flex items-center gap-2 text-sm font-medium">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+              Back to Gift Orders
+            </button>
+          </div>
+
+          <div className="w-full rounded-3xl bg-white shadow-sm border border-[#E6DFD4] overflow-hidden flex flex-col flex-1">
+            <div className="p-6 overflow-y-auto space-y-6 flex-1">
+              {/* Top Read-Only Info */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500">Order ID</p>
+                  <p className="font-semibold text-gray-900">{formatOrderId(editingGiftOrder)}</p>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-widest text-gray-500">Customer</p>
+                  <p className="font-semibold text-gray-900">{editingGiftOrder.user?.name || editingGiftOrder.user?.fullName || editingGiftOrder.shippingAddress?.fullName}</p>
+                </div>
+              </div>
+
+              {/* Shipping Address */}
+              <div className="rounded-3xl bg-[#F8F4EC] p-4">
+                <div className="flex justify-between items-center mb-3">
+                  <p className="text-xs uppercase tracking-widest text-gray-500">Shipping To</p>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingGiftShipping(!isEditingGiftShipping)}
+                    className="text-blue-600 hover:text-blue-700 transition-colors"
+                    title={isEditingGiftShipping ? 'Cancel Edit' : 'Edit Shipping Address'}
+                  >
+                    <SquarePen className="w-4 h-4" />
+                  </button>
+                </div>
+                {isEditingGiftShipping ? (
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      placeholder="Full Name"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6DFD4] bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 text-sm"
+                      value={editGiftForm.shippingAddress?.fullName || ''}
+                      onChange={(e) => setEditGiftForm({ ...editGiftForm, shippingAddress: { ...editGiftForm.shippingAddress, fullName: e.target.value } })}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Phone"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6DFD4] bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 text-sm"
+                      value={editGiftForm.shippingAddress?.phone || ''}
+                      onChange={(e) => setEditGiftForm({ ...editGiftForm, shippingAddress: { ...editGiftForm.shippingAddress, phone: e.target.value } })}
+                    />
+                    <textarea
+                      placeholder="Address"
+                      rows={2}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E6DFD4] bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 text-sm resize-none"
+                      value={editGiftForm.shippingAddress?.address || ''}
+                      onChange={(e) => setEditGiftForm({ ...editGiftForm, shippingAddress: { ...editGiftForm.shippingAddress, address: e.target.value } })}
+                    />
+                    <div className="grid grid-cols-3 gap-2">
+                      <input
+                        type="text"
+                        placeholder="City"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E6DFD4] bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 text-sm"
+                        value={editGiftForm.shippingAddress?.city || ''}
+                        onChange={(e) => setEditGiftForm({ ...editGiftForm, shippingAddress: { ...editGiftForm.shippingAddress, city: e.target.value } })}
+                      />
+                      <input
+                        type="text"
+                        placeholder="State"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E6DFD4] bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 text-sm"
+                        value={editGiftForm.shippingAddress?.state || ''}
+                        onChange={(e) => setEditGiftForm({ ...editGiftForm, shippingAddress: { ...editGiftForm.shippingAddress, state: e.target.value } })}
+                      />
+                      <input
+                        type="text"
+                        placeholder="PIN"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E6DFD4] bg-white focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30 text-sm"
+                        value={editGiftForm.shippingAddress?.pinCode || editGiftForm.shippingAddress?.postalCode || ''}
+                        onChange={(e) => setEditGiftForm({ ...editGiftForm, shippingAddress: { ...editGiftForm.shippingAddress, pinCode: e.target.value } })}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <p className="font-semibold text-gray-900">{editGiftForm.shippingAddress?.fullName || editingGiftOrder.user?.name}</p>
+                    {editGiftForm.shippingAddress?.phone && <p className="text-sm text-gray-500">{editGiftForm.shippingAddress.phone}</p>}
+                    <p className="text-sm text-gray-500 mt-1">
+                      {editGiftForm.shippingAddress?.address}<br />
+                      {editGiftForm.shippingAddress?.city}, {editGiftForm.shippingAddress?.state} {editGiftForm.shippingAddress?.pinCode || editGiftForm.shippingAddress?.postalCode}
+                    </p>
+                  </>
+                )}
+              </div>
+
+              {/* Order Items */}
+              <div>
+                <p className="text-xs uppercase tracking-widest text-gray-500 mb-3">Order Items</p>
+                <div className="space-y-4">
+                  {(editingGiftOrder.orderItems || []).map((item, index) => (
+                    <div key={index} className="rounded-3xl border border-[#E6DFD4] overflow-hidden">
+                      <div className="grid grid-cols-1 md:grid-cols-[auto_1fr_auto] gap-4 p-4 items-center bg-white">
+                        <div className="h-16 w-16 rounded-3xl overflow-hidden bg-gray-100 flex items-center justify-center">
+                          {item.image ? (
+                            <img src={getImageSrc(item.image)} alt={item.name} className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="text-xs text-gray-400">No Image</div>
+                          )}
+                        </div>
+                        <div className="space-y-1">
+                          <p className="font-semibold text-gray-900 line-clamp-1">{item.name}</p>
+                          <p className="text-sm text-gray-500">Qty: {item.qty} {(item.weight && item.weight !== '0') && `| Weight: ${item.weight}`}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-gray-500">Unit Price</p>
+                          <p className="font-semibold text-gray-900">₹{(item.price || 0).toLocaleString()}</p>
+                        </div>
+                      </div>
+
+                      {item.isGift && (
+                        <div className="bg-[#FAF4EF] p-4 border-t border-[#E6DFD4]">
+                          <h4 className="text-[11px] font-bold text-[#141225] uppercase tracking-widest mb-3">GIFT PREFERENCES</h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-2">
+                              <p className="text-[16px]"><span className="font-bold text-[#6D625C]">Order Date:</span> {formatDate(editingGiftOrder.createdAt)}</p>
+                              <p className="text-[16px]"><span className="font-bold text-[#6D625C]">Delivery Date:</span> {formatDeliveryDate(item.deliveryDate || getDeliveryDate(editingGiftOrder))}</p>
+                              <p className="text-[16px]"><span className="font-bold text-[#6D625C]">Style:</span> {item.giftMessageStyle || 'Classic'}</p>
+                              <p className="text-[16px]"><span className="font-bold text-[#6D625C]">Wrapper:</span> {item.isGiftWrapper ? 'Premium Wrapping' : 'No Wrapper'}</p>
+                            </div>
+                            <div>
+                              <p className="text-[16px] font-bold text-[#6D625C] mb-1">Message:</p>
+                              <div className={`w-full bg-white border border-[#E9DED3] p-3 rounded-sm min-h-[60px] text-gray-700 ${item.giftMessageStyle === 'Classic' ? 'font-serif text-[16px]' : item.giftMessageStyle === 'Elegant' ? 'font-script italic text-base' : 'font-sans tracking-wide text-[16px]'}`}>
+                                {item.giftMessage || 'No message provided'}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Order Totals Summary */}
+              <div className="mt-4 rounded-3xl bg-[#F8F4EC] p-4">
+                <OrderPricingSummary order={editingGiftOrder} />
+              </div>
+
+              <hr className="border-[#E6DFD4]" />
+
+              {/* Update Order Status */}
+              <div>
+                <h3 className="text-sm font-bold text-gray-900 mb-3">Update Order Status</h3>
+                <select
+                  value={editGiftForm.status}
+                  onChange={(e) => setEditGiftForm({ ...editGiftForm, status: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E6DFD4] bg-white text-[16px] text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+                >
+                  {['Pending', 'Placed', 'Packed', 'Shipping', 'Out for delivery', 'Delivered', 'Cancelled'].map(st => (
+                    <option key={st} value={st}>{st}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="border-t border-[#E6DFD4] p-6 flex items-center justify-between gap-3 bg-gray-50 shrink-0">
+              <button
+                type="button"
+                onClick={() => setEditingGiftOrder(null)}
+                className="admin-cancel-btn"
+                disabled={savingGiftOrder}
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveGiftOrder}
+                className="admin-btn"
+                disabled={savingGiftOrder}
+              >
+                {savingGiftOrder ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'orders' && !editingGiftOrder && (
         <>
           {selectedIds.length > 0 && (
             <div className="bg-[#F8F4EC] border border-[#E6DFD4] rounded-2xl px-5 py-3 mb-4 flex items-center gap-3 flex-wrap">
@@ -533,7 +758,7 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
                           </button>
                           {canEdit && (
                             <button
-                              onClick={() => navigate(`/admin/orders/edit/${order._id}`)}
+                              onClick={() => openEditGiftOrder(order)}
                               className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
                               title="Edit"
                             >
