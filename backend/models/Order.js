@@ -9,6 +9,7 @@ const orderItemSchema = new mongoose.Schema({
   weight: { type: String }, // optional, for display
   gstPercent: { type: Number, default: 0 },
   gstAmount: { type: Number, default: 0 },
+  hsnCode: { type: String, trim: true },
   product: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,

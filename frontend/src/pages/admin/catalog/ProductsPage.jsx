@@ -937,14 +937,20 @@ export const ProductsPage = ({ canCreate = true, canEdit = true, canDelete = tru
                                                         type="checkbox"
                                                         checked={formData.gstRule === rule._id}
                                                         onChange={() => {
-                                                            setFormData(prev => ({
-                                                                ...prev,
-                                                                gstRule: prev.gstRule === rule._id ? '' : rule._id
-                                                            }));
+                                                            setFormData(prev => {
+                                                                const isDeselecting = prev.gstRule === rule._id;
+                                                                return {
+                                                                    ...prev,
+                                                                    gstRule: isDeselecting ? '' : rule._id,
+                                                                    hsnCode: isDeselecting ? '' : (rule.hsnNo || prev.hsnCode || '')
+                                                                };
+                                                            });
                                                         }}
                                                         className="w-4 h-4 text-[#8B5E3C] border-[#E6DFD4] rounded focus:ring-[#8B5E3C]"
                                                     />
-                                                    <span className="text-sm font-medium text-gray-700">{rule.name} ({rule.percentage}%)</span>
+                                                    <span className="text-sm font-medium text-gray-700">
+                                                        {rule.name} ({rule.percentage}%{rule.hsnNo ? ` - HSN: ${rule.hsnNo}` : ''})
+                                                    </span>
                                                 </label>
                                             ))}
                                         </div>

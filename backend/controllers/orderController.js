@@ -214,6 +214,19 @@ const addOrderItems = async (req, res) => {
         const qty = Number(item.qty) || 1;
         let length = 0, width = 0, height = 0;
 
+        // Snapshot HSN code from product / GST rule if not already present
+        if (!item.hsnCode && item.product) {
+          try {
+            const hsnProduct = await Product.findById(item.product)
+              .select('hsnCode gstRule')
+              .populate('gstRule', 'hsnNo')
+              .lean();
+            if (hsnProduct) {
+              item.hsnCode = hsnProduct.hsnCode || hsnProduct.gstRule?.hsnNo || '';
+            }
+          } catch (_) {}
+        }
+
         // Try variant dimensions first
         if (item.variant) {
           try {
@@ -527,7 +540,13 @@ const addOrderItems = async (req, res) => {
 // @access  Private
 const getOrderById = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
+    const order = await Order.findById(req.params.id)
+      .populate('user', 'name email')
+      .populate({
+        path: 'orderItems.product',
+        select: 'hsnCode gstRule',
+        populate: { path: 'gstRule', select: 'hsnNo' }
+      });
 
     if (order) {
       // Check if order belongs to user or user is admin/staff
@@ -782,7 +801,14 @@ const getMyOrders = async (req, res) => {
 // @access  Private/Admin
 const getOrders = async (req, res) => {
   try {
-    const orders = await Order.find({}).populate('user', 'id name email').sort({ createdAt: -1 });
+    const orders = await Order.find({})
+      .populate('user', 'id name email')
+      .populate({
+        path: 'orderItems.product',
+        select: 'hsnCode gstRule',
+        populate: { path: 'gstRule', select: 'hsnNo' }
+      })
+      .sort({ createdAt: -1 });
     res.json(orders);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Server Error' });
@@ -951,7 +977,13 @@ const getCancellationPreview = async (req, res) => {
 const cancelOrder = async (req, res) => {
   try {
     const { refundDestination } = req.body || {};
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
+    const order = await Order.findById(req.params.id)
+      .populate('user', 'name email')
+      .populate({
+        path: 'orderItems.product',
+        select: 'hsnCode gstRule',
+        populate: { path: 'gstRule', select: 'hsnNo' }
+      });
 
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
@@ -1149,7 +1181,13 @@ const deleteOrder = async (req, res) => {
  */
 const downloadInvoice = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
+    const order = await Order.findById(req.params.id)
+      .populate('user', 'name email')
+      .populate({
+        path: 'orderItems.product',
+        select: 'hsnCode gstRule',
+        populate: { path: 'gstRule', select: 'hsnNo' }
+      });
     
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });

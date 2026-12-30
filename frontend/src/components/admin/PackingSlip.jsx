@@ -11,34 +11,9 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
     return (
         <div ref={ref} className="packing-slip-container">
             <style>{`
-                @media print {
-                    @page {
-                        size: A4 portrait;
-                        margin: 0mm;
-                    }
-                    html, body {
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        background: white !important;
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
-                    }
-                    .packing-slip-container {
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        background: white !important;
-                    }
-                    .packing-slip-page {
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        margin: 0 !important;
-                        padding: 8mm 2mm 4mm 2mm !important;
-                        page-break-after: always;
-                        page-break-inside: avoid;
-                    }
-                    .packing-slip-page:last-child {
-                        page-break-after: auto;
-                    }
+                @page {
+                    size: A4 portrait;
+                    margin: 0mm;
                 }
                 .packing-slip-page {
                     width: 100%;
@@ -52,6 +27,28 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                     line-height: 1.45;
                     margin: 0 auto;
                     page-break-after: always;
+                }
+                @media print {
+                    html, body, .packing-slip-container {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        background: white !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    .packing-slip-page {
+                        width: 100% !important;
+                        max-width: none !important;
+                        margin: 0 !important;
+                        padding: 6mm 3mm !important;
+                        page-break-after: always;
+                        page-break-inside: avoid;
+                    }
+                    .packing-slip-page:last-child {
+                        page-break-after: auto;
+                    }
                 }
                 .packing-slip-page span {
                     font-size: inherit;
@@ -220,7 +217,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                                         return (
                                             <tr key={i}>
                                                 <td style={{ borderLeft: 'none' }}>{item.name}</td>
-                                                <td>{item.hsnCode || '9503'}</td>
+                                                <td>{item.hsnCode || item.product?.hsnCode || item.product?.gstRule?.hsnNo || '-'}</td>
                                                 <td>{qty}</td>
                                                 <td>₹{taxable.toFixed(2)}</td>
                                                 <td>₹{taxable.toFixed(2)}</td>
