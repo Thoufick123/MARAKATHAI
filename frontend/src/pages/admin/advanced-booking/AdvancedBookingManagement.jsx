@@ -308,8 +308,27 @@ export default function AdvancedBookingManagement({ canCreate = true, canEdit = 
           </p>
           <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Advanced Bookings</h1>
         </div>
-        <div className="relative">
-          <button onClick={() => setShowNotifications(!showNotifications)} className="p-3 bg-white rounded-full shadow-sm border border-[#E6DFD4] relative">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => {
+              const header = ['Booking ID', 'Customer', 'Product', 'Qty', 'Total Price', 'Status', 'Created At'];
+              const rows = bookings.map((b) => [
+                b.bookingId || b._id,
+                b.user?.name || b.shippingAddress?.fullName || '',
+                b.product?.name || '',
+                b.quantity || 1,
+                b.totalPrice ?? '',
+                b.bookingStatus || b.status || '',
+                b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN') : '',
+              ]);
+              downloadExcelFile('advanced_bookings', header, rows);
+            }}
+            className="admin-export-btn"
+          >
+            <Download size={16} /> Export Excel
+          </button>
+          <div className="relative">
+            <button onClick={() => setShowNotifications(!showNotifications)} className="p-3 bg-white rounded-full shadow-sm border border-[#E6DFD4] relative">
             <Bell size={20} className="text-[#8B5E3C]" />
             {notifications.length > 0 && (
               <span className="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full border-2 border-white"></span>
@@ -334,6 +353,7 @@ export default function AdvancedBookingManagement({ canCreate = true, canEdit = 
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
 
@@ -467,24 +487,6 @@ export default function AdvancedBookingManagement({ canCreate = true, canEdit = 
             className="flex items-center gap-2 px-4 py-2.5 bg-[#8B5E3C] text-white border border-[#8B5E3C] rounded-xl text-sm font-bold hover:bg-[#7a5234] transition-colors shadow-sm"
           >
             <Printer size={16} /> Print
-          </button>
-          <button
-            onClick={() => {
-              const header = ['Booking ID', 'Customer', 'Product', 'Qty', 'Total Price', 'Status', 'Created At'];
-              const rows = bookings.map((b) => [
-                b.bookingId || b._id,
-                b.user?.name || b.shippingAddress?.fullName || '',
-                b.product?.name || '',
-                b.quantity || 1,
-                b.totalPrice ?? '',
-                b.bookingStatus || b.status || '',
-                b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN') : '',
-              ]);
-              downloadExcelFile('advanced_bookings', header, rows);
-            }}
-            className="admin-export-btn"
-          >
-            <Download size={16} /> Export Excel
           </button>
           <button
             onClick={fetchBookingsAndMetrics}

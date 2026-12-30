@@ -178,7 +178,7 @@ export default function InventoryManagement({ canEdit = true, canDelete = true }
   };
 
   const exportInventoryExcel = () => {
-    const header = ['Product Name', 'SKU', 'Total Stock', 'Reserved Stock', 'Current Stock', 'Status', 'Product ID'];
+    const header = ['Product Name', 'SKU', 'Total Stock', 'Reserved Stock', 'Current Stock', 'Status'];
     const rows = products.map((product) => {
       const productVariants = getProductVariants(product);
       const totalStock = productVariants.length > 0
@@ -197,7 +197,6 @@ export default function InventoryManagement({ canEdit = true, canDelete = true }
         'Reserved Stock': reservedStock,
         'Current Stock': currentStock,
         Status: getStatus(currentStock).label,
-        'Product ID': product._id,
       };
     });
     downloadExcelFile('inventory', header, rows);

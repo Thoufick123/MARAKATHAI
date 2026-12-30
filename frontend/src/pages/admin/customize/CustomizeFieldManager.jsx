@@ -405,12 +405,11 @@ export default function CustomizeFieldManager({ canCreate = true, canEdit = true
           </button>
           <button
             onClick={() => {
-              const header = ['Label', 'Type', 'Required', 'Options'];
+              const header = ['Label', 'Type', 'Required'];
               const rows = fields.map((f) => [
                 f.label || '',
                 f.type || '',
                 f.isRequired ? 'Required' : 'Optional',
-                Array.isArray(f.options) ? f.options.join(', ') : '',
               ]);
               downloadExcelFile('customize_fields', header, rows);
             }}
