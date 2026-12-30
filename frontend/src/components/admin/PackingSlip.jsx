@@ -12,7 +12,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
         <div ref={ref} className="packing-slip-container">
             <style>{`
                 @page {
-                    size: A4 portrait;
+                    size: auto;
                     margin: 0mm;
                 }
                 .packing-slip-page {
@@ -42,7 +42,8 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                         width: 100% !important;
                         max-width: none !important;
                         margin: 0 !important;
-                        padding: 6mm 3mm !important;
+                        padding: 2mm 2mm !important;
+                        zoom: 0.52;
                         page-break-after: always;
                         page-break-inside: avoid;
                     }
@@ -144,7 +145,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
 
                                 <div className="ps-border-t" style={{ padding: '2.5mm', fontSize: '22px' }}>
                                     <div className="ps-bold" style={{ fontSize: '24px' }}>If undelivered, return to:</div>
-                                    <div>Marakathai Warehouse</div>
+                                    <div>Marakathai</div>
                                     <div>Sengathurai Road,Kadampadi,</div>
                                     <div>Sulur Maingate, Coimbatore,</div>
                                     <div>Tamil Nadu, 641401</div>
@@ -166,7 +167,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                                     <div style={{ fontSize: '22px', marginTop: '4mm', width: '100%' }}>
                                         <div style={{ fontSize: '22px', display: 'flex', justifyContent: 'space-between', marginBottom: '2mm' }}>
                                             <span>Sold by:</span>
-                                            <span className="ps-bold">Marakathai Warehouse</span>
+                                            <span className="ps-bold">Marakathai</span>
                                         </div>
                                         <div style={{ fontSize: '22px', display: 'flex', justifyContent: 'space-between', marginBottom: '2mm' }}>
                                             <span>GSTIN:</span>
@@ -186,7 +187,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                         </div>
 
                         {/* Packing Slip Details */}
-                        <div className="ps-border" style={{ marginTop: '8mm' }}>
+                        <div className="ps-border" style={{ marginTop: '4mm' }}>
 
 
                             <table className="ps-table" style={{ border: 'none' }}>
@@ -231,7 +232,7 @@ export const PackingSlip = forwardRef(({ orders }, ref) => {
                             </table>
                         </div>
 
-                        <div className="ps-text-center ps-bold" style={{ fontSize: '22px', marginTop: '6mm', color: '#333' }}>
+                        <div className="ps-text-center ps-bold" style={{ fontSize: '22px', marginTop: '4mm', color: '#333' }}>
                             மரக்கதையை தேர்ந்தெடுத்ததற்கு நன்றி....! ❤️
                         </div>
                     </div>

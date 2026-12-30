@@ -26,7 +26,7 @@ export default function Footer() {
     {
       title: 'Support',
       links: [
-        { label: 'Our Story', url: '#' },
+        { label: 'Our Story', url: '/about' },
         { label: 'Shipping & Returns', url: '#' },
         { label: 'Wholesale', url: '#' },
         { label: 'Contact Us', url: '#' },

@@ -5,6 +5,7 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 const { cacheMiddleware, clearCache } = require('../middleware/cacheMiddleware');
 
 // Public routes for storefront
+router.get('/topnav', cacheMiddleware(300), cmsController.getTopNav);
 router.get('/navbar', cacheMiddleware(300), cmsController.getNavbar);
 router.get('/hero', cacheMiddleware(300), cmsController.getHeroBanners);
 router.get('/third-banner', cacheMiddleware(300), cmsController.getThirdBanners);
@@ -26,6 +27,7 @@ const bustCache = (req, res, next) => {
 };
 
 // Protected admin routes for CMS
+router.put('/topnav', protect, authorize('admin'), bustCache, cmsController.updateTopNav);
 router.put('/navbar', protect, authorize('admin'), bustCache, cmsController.updateNavbar);
 
 router.post('/hero', protect, authorize('admin'), bustCache, cmsController.createHeroBanner);

@@ -69,7 +69,7 @@ export default function OrdersPage({ canView = true, canEdit = true, canDelete =
     contentRef: packingSlipRef,
     documentTitle: 'Packing_Slips',
     pageStyle: `
-      @page { size: A4 portrait; margin: 0mm; }
+      @page { size: auto; margin: 0mm; }
       @media print {
         html, body { margin: 0 !important; padding: 0 !important; background: white !important; }
         body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }

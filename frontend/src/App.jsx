@@ -22,6 +22,7 @@ import GiftAndCardPage from './pages/GiftAndCardPage';
 import CustomizePage from './pages/CustomizePage';
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsOfServicePage from './pages/TermsOfServicePage';
+import AboutPage from './pages/AboutPage';
 import OAuthCallback from './pages/OAuthCallback';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -745,6 +746,24 @@ export default function App() {
               onNavigate={handleNavigate}
             >
               <CustomizePage />
+            </LayoutWithHeader>
+          }
+        />
+
+        {/* About Page */}
+        <Route
+          path="/about"
+          element={
+            <LayoutWithHeader
+              user={user}
+              cartItems={cartItems}
+              wishlistItems={wishlistItems}
+              onOpenCart={() => setIsCartOpen(true)}
+              onOpenWishlist={() => setIsWishlistOpen(true)}
+              onLogout={handleLogout}
+              onNavigate={handleNavigate}
+            >
+              <AboutPage />
             </LayoutWithHeader>
           }
         />

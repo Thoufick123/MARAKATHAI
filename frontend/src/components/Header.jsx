@@ -169,7 +169,7 @@ export default function Header({
 
   const renderNavItem = (item, idx) => {
     const titleLower = item.title.toLowerCase();
-    const navLinkCls = "flex h-[46px] items-center px-4 text-[14px] font-medium whitespace-nowrap border-b-2 border-transparent hover:border-current transition-colors";
+    const navLinkCls = "flex h-[50px] items-center px-5 text-[17px] font-semibold whitespace-nowrap border-b-2 border-transparent hover:border-current transition-colors";
     const isCategories = titleLower === 'categories' || titleLower === 'categoeris' || (item.url && item.url.includes('/categories'));
 
     if (isCategories) {
@@ -191,7 +191,7 @@ export default function Header({
                     });
                     return (
                       <div key={mainCat._id} className="flex flex-col">
-                        <button type="button" onClick={() => onNavigate(`/products?category=${mainCat._id}`)} className="text-left text-[11px] font-bold uppercase tracking-widest text-[#33302E] pb-3 border-b border-[#F0EBE6] mb-5 hover:text-[#9C755A] transition-colors">
+                        <button type="button" onClick={() => onNavigate(`/products?category=${mainCat._id}`)} className="text-left text-[15px] font-bold uppercase tracking-widest text-[#33302E] pb-3 border-b border-[#F0EBE6] mb-5 hover:text-[#9C755A] transition-colors">
                           {mainCat.name}
                         </button>
                         {isProductsLoading ? (
@@ -207,7 +207,7 @@ export default function Header({
                           <ul className="flex flex-col gap-3.5">
                             {catProducts.map((prod) => (
                               <li key={prod._id}>
-                                <button type="button" onClick={() => onNavigate(`/product/${prod.slug || prod._id}`)} className="flex items-center text-left text-[13.5px] text-[#78716C] hover:text-[#9C755A] transition-colors group w-full">
+                                <button type="button" onClick={() => onNavigate(`/product/${prod.slug || prod._id}`)} className="flex items-center text-left text-[12px] text-[#78716C] hover:text-[#9C755A] transition-colors group w-full">
                                   <span className="w-[4px] h-[4px] rounded-full bg-[#B4AFA9] group-hover:bg-[#9C755A] mr-3.5 transition-colors shrink-0"></span>
                                   <span className="line-clamp-1 flex-1">{prod.name}</span>
                                 </button>
@@ -471,18 +471,18 @@ export default function Header({
                 {[
                   { label: 'Home', action: () => onNavigate('/') },
                 ].map(({ label, action }) => (
-                  <button key={label} type="button" onClick={action} className="flex h-[46px] items-center px-4 text-[14px] font-medium border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>{label}</button>
+                  <button key={label} type="button" onClick={action} className="flex h-[50px] items-center px-5 text-[17px] font-semibold border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>{label}</button>
                 ))}
-                <div className="relative flex h-[46px] items-center" onMouseEnter={() => setActiveMenu('shop')} onMouseLeave={() => setActiveMenu(null)}>
-                  <button type="button" className="flex h-full items-center gap-1 px-4 text-[14px] font-medium border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>Shop <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} /></button>
+                <div className="relative flex h-[50px] items-center" onMouseEnter={() => setActiveMenu('shop')} onMouseLeave={() => setActiveMenu(null)}>
+                  <button type="button" className="flex h-full items-center gap-1 px-5 text-[17px] font-semibold border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>Shop <ChevronDown className="h-4 w-4" strokeWidth={1.75} /></button>
                   {activeMenu === 'shop' && (<div className="absolute left-0 top-full w-52 rounded-xl border border-[#E9DED3] bg-white py-2 shadow-lg z-50">
                     <button onClick={() => onNavigate('/products')} type="button" className="block w-full px-4 py-2.5 text-left text-sm text-[#4A403B] hover:bg-[#FAF4EF] hover:text-[#9C755A]">All Products</button>
                     <button onClick={() => onNavigate('/products?sort=newest')} type="button" className="block w-full px-4 py-2.5 text-left text-sm text-[#4A403B] hover:bg-[#FAF4EF] hover:text-[#9C755A]">New Arrivals</button>
                     <button onClick={() => onNavigate('/products?sort=bestselling')} type="button" className="block w-full px-4 py-2.5 text-left text-sm text-[#4A403B] hover:bg-[#FAF4EF] hover:text-[#9C755A]">Best Sellers</button>
                   </div>)}
                 </div>
-                <div className="relative flex h-[46px] items-center" onMouseEnter={() => setActiveMenu('categories')} onMouseLeave={() => setActiveMenu(null)}>
-                  <button type="button" onClick={() => onNavigate('/categories')} className="flex h-full items-center gap-1 px-4 text-[14px] font-medium border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>Categories <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} /></button>
+                <div className="relative flex h-[50px] items-center" onMouseEnter={() => setActiveMenu('categories')} onMouseLeave={() => setActiveMenu(null)}>
+                  <button type="button" onClick={() => onNavigate('/categories')} className="flex h-full items-center gap-1 px-5 text-[17px] font-semibold border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>Categories <ChevronDown className="h-4 w-4" strokeWidth={1.75} /></button>
                   {activeMenu === 'categories' && (<div className="absolute left-0 top-full w-64 rounded-xl border border-[#E9DED3] bg-white py-2 shadow-lg z-50">
                     {mainCategories.length === 0 ? (<div className="px-4 py-3 text-sm text-[#8B827C]">Loading...</div>) : mainCategories.map((mainCat) => {
                       const subs = getSubCategories(mainCat._id);
@@ -498,7 +498,7 @@ export default function Header({
                   { label: 'Gift & Card', path: '/gift-and-card' },
                   { label: 'Customize', path: '/customize' },
                 ].map(({ label, path }) => (
-                  <button key={label} type="button" onClick={() => onNavigate(path)} className="flex h-[46px] items-center px-4 text-[14px] font-medium whitespace-nowrap border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>{label}</button>
+                  <button key={label} type="button" onClick={() => onNavigate(path)} className="flex h-[50px] items-center px-5 text-[17px] font-semibold whitespace-nowrap border-b-2 border-transparent hover:border-current transition-colors" style={{ color: navbarConfig?.textColor || '#B1621D' }}>{label}</button>
                 ))}
               </>
             )}

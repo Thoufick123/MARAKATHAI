@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { HomeNavbar, HomeHeroBanner, HomeThirdBanner, HomeCategoryGrid, HomeCategoriesGrid, HomeProductGrid, HomeReviews, HomeFooter } from './HomeComponents';
+import { HomeTopNav, HomeNavbar, HomeHeroBanner, HomeThirdBanner, HomeCategoryGrid, HomeCategoriesGrid, HomeProductGrid, HomeReviews, HomeFooter } from './HomeComponents';
 
 export default function SectionRenderer({ section, context, isPreview = false, renderedTypes = null }) {
     if (!section || !section.visible) return null;
@@ -41,6 +41,8 @@ export default function SectionRenderer({ section, context, isPreview = false, r
     const props = { context, section, specificData, isPreview };
 
     switch (type) {
+        case 'topnav':
+            return <HomeTopNav {...props} />;
         case 'navbar':
             return <HomeNavbar {...props} />;
         case 'heroBanner':

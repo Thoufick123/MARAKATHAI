@@ -49,6 +49,78 @@ const getPricingInfo = (source = {}) => {
   return { salePrice, listPrice: effectiveListPrice, hasDiscount, discountPercent };
 };
 
+export function HomeTopNav({ context = {} }) {
+  const [topNav, setTopNav] = useState(context?.topNav || null);
+
+  useEffect(() => {
+    if (context?.topNav) {
+      setTopNav(context.topNav);
+      return;
+    }
+    let mounted = true;
+    cmsService.getTopNav()
+      .then((res) => {
+        if (mounted && res?.success && res?.data) {
+          setTopNav(res.data);
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load TopNav from CMS', err);
+      });
+    return () => { mounted = false; };
+  }, [context?.topNav]);
+
+  if (!topNav || !topNav.isActive || !topNav.text) return null;
+
+  const styleMode = topNav.animationStyle || (topNav.isMarquee ? 'marquee' : 'static');
+  const alignClass =
+    topNav.alignment === 'left'
+      ? 'justify-start text-left'
+      : topNav.alignment === 'right'
+      ? 'justify-end text-right'
+      : 'justify-center text-center';
+
+  const renderLink = () =>
+    topNav.linkText && topNav.linkUrl ? (
+      <a
+        href={topNav.linkUrl}
+        target={topNav.linkUrl.startsWith('http') ? '_blank' : undefined}
+        rel={topNav.linkUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+        className="ml-2 underline font-semibold hover:opacity-80"
+      >
+        {topNav.linkText}
+      </a>
+    ) : null;
+
+  return (
+    <div
+      className={`w-full px-4 py-1.5 text-xs sm:text-sm font-medium flex items-center overflow-hidden ${alignClass}`}
+      style={{
+        backgroundColor: topNav.backgroundColor || '#8B5E3C',
+        color: topNav.textColor || '#FFFFFF',
+      }}
+    >
+      {styleMode === 'marquee' ? (
+        <div className="w-full overflow-hidden whitespace-nowrap">
+          <div className="animate-topnav-marquee">
+            <span>{topNav.text}</span>
+            {renderLink()}
+          </div>
+        </div>
+      ) : (
+        <div
+          className={`flex items-center gap-2 flex-wrap ${
+            styleMode === 'fade' ? 'animate-topnav-fade' : ''
+          }`}
+        >
+          <span>{topNav.text}</span>
+          {renderLink()}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function HomeNavbar({ context = {} }) {
   return <Header {...context} />;
 }

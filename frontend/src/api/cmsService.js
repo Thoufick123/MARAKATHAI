@@ -37,6 +37,10 @@ const requestForm = async (url, formData, method = 'POST') => {
 };
 
 export const cmsService = {
+  // TopNav
+  getTopNav: () => request(`${BASE}/topnav`),
+  updateTopNav: (body) => request(`${BASE}/topnav`, { method: 'PUT', body: JSON.stringify(body) }),
+
   // Navbar
   getNavbar: () => request(`${BASE}/navbar`),
   updateNavbar: (body) => request(`${BASE}/navbar`, { method: 'PUT', body: JSON.stringify(body) }),

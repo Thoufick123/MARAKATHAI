@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const CmsNavbar = require('../models/CmsNavbar');
+const CmsTopNav = require('../models/CmsTopNav');
 const CmsHeroBanner = require('../models/CmsHeroBanner');
 const CmsThirdBanner = require('../models/CmsThirdBanner');
 const CmsGiftCardBanner = require('../models/CmsGiftCardBanner');
@@ -84,6 +85,27 @@ exports.getNavbar = asyncHandler(async (req, res) => {
   res.json({ success: true, data: navbar });
 });
 
+// --- TOPNAV ---
+exports.getTopNav = asyncHandler(async (req, res) => {
+  let topNav = await CmsTopNav.findOne();
+  if (!topNav) {
+    topNav = await CmsTopNav.create({});
+  }
+  res.json({ success: true, data: topNav });
+});
+
+exports.updateTopNav = asyncHandler(async (req, res) => {
+  const { isActive, text, linkText, linkUrl, backgroundColor, textColor, alignment, isMarquee } = req.body;
+  let topNav = await CmsTopNav.findOne();
+  const payload = { isActive, text, linkText, linkUrl, backgroundColor, textColor, alignment, isMarquee };
+  if (!topNav) {
+    topNav = await CmsTopNav.create(payload);
+  } else {
+    topNav = await CmsTopNav.findByIdAndUpdate(topNav._id, payload, { new: true, runValidators: true });
+  }
+  res.json({ success: true, data: topNav });
+});
+
 exports.updateNavbar = asyncHandler(async (req, res) => {
   console.log('--- updateNavbar CALLED ---');
   console.log('req.body:', JSON.stringify(req.body, null, 2));
@@ -98,6 +120,27 @@ exports.updateNavbar = asyncHandler(async (req, res) => {
     console.log('updated DB navbar:', JSON.stringify(navbar, null, 2));
   }
   res.json({ success: true, data: navbar });
+});
+
+// --- TOPNAV ---
+exports.getTopNav = asyncHandler(async (req, res) => {
+  let topNav = await CmsTopNav.findOne();
+  if (!topNav) {
+    topNav = await CmsTopNav.create({});
+  }
+  res.json({ success: true, data: topNav });
+});
+
+exports.updateTopNav = asyncHandler(async (req, res) => {
+  const { isActive, text, linkText, linkUrl, backgroundColor, textColor, alignment, isMarquee } = req.body;
+  let topNav = await CmsTopNav.findOne();
+  const payload = { isActive, text, linkText, linkUrl, backgroundColor, textColor, alignment, isMarquee };
+  if (!topNav) {
+    topNav = await CmsTopNav.create(payload);
+  } else {
+    topNav = await CmsTopNav.findByIdAndUpdate(topNav._id, payload, { new: true, runValidators: true });
+  }
+  res.json({ success: true, data: topNav });
 });
 
 

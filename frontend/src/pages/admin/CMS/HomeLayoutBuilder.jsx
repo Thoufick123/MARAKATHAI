@@ -60,8 +60,9 @@ export default function HomeLayoutBuilder({ canCreate, canEdit, canDelete }) {
             cmsService.getProductGrids(),
             cmsService.getFooter(),
             cmsService.getCategoryGrids(),
-            cmsService.getCategoriesGrids()
-        ]).then(([heroRes, categoriesRes, thirdRes, gridRes, footerRes, catGridRes, catsGridsRes]) => {
+            cmsService.getCategoriesGrids(),
+            cmsService.getTopNav()
+        ]).then(([heroRes, categoriesRes, thirdRes, gridRes, footerRes, catGridRes, catsGridsRes, topNavRes]) => {
             const heroes = heroRes.status === 'fulfilled' ? heroRes.value.data || [] : [];
             const thirdBanners = thirdRes.status === 'fulfilled' ? thirdRes.value.data || [] : [];
             const productGrids = gridRes.status === 'fulfilled' ? gridRes.value.data || [] : [];
@@ -93,6 +94,7 @@ export default function HomeLayoutBuilder({ canCreate, canEdit, canDelete }) {
                 productGrids,
                 categoryGrids,
                 categoriesGrids,
+                topNav: topNavRes.status === 'fulfilled' ? topNavRes.value.data : null,
                 shopCategories: categoriesRes.status === 'fulfilled' ? categoriesRes.value.data : [],
                 footerData: footerRes.status === 'fulfilled' ? footerRes.value.data : null,
                 featuredProducts: [],
@@ -112,6 +114,7 @@ export default function HomeLayoutBuilder({ canCreate, canEdit, canDelete }) {
             setBlocksLoaded(true);
 
             const allBlocks = [
+                { id: 'topnav', sectionType: 'topnav', title: 'TopNav' },
                 { id: 'navbar', sectionType: 'navbar', title: 'Navbar' },
                 ...realContext.heroBanners.map(b => ({ id: `heroBanner_${b._id}`, sectionType: 'heroBanner', title: b.title || 'Hero Banner' })),
                 ...realContext.thirdBanners.map(b => ({ id: `thirdBanner_${b._id}`, sectionType: 'thirdBanner', title: b.title || 'Third Banner' })),
@@ -148,7 +151,11 @@ export default function HomeLayoutBuilder({ canCreate, canEdit, canDelete }) {
             // Append new blocks not in DB layout yet
             allBlocks.forEach(ab => {
                 if (!usedIds.has(ab.id)) {
-                    reconciled.push({ ...ab, visible: false, order: reconciled.length + 1 });
+                    if (ab.id === 'topnav') {
+                        reconciled.unshift({ ...ab, visible: true, order: 1 });
+                    } else {
+                        reconciled.push({ ...ab, visible: false, order: reconciled.length + 1 });
+                    }
                 }
             });
 
@@ -195,6 +202,7 @@ export default function HomeLayoutBuilder({ canCreate, canEdit, canDelete }) {
 
     const getSectionLabel = (section) => {
         const typeLabels = {
+            topnav: '📢 TopNav',
             navbar: '☰ Navbar',
             heroBanner: '🖼️ Hero Banner',
             thirdBanner: '🎨 Third Banner',

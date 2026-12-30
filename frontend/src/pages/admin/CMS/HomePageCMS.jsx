@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import TopNavAdmin from './TopNavAdmin';
 import NavbarAdmin from './NavbarAdmin';
 import HeroBannerAdmin from './HeroBannerAdmin';
 import ThirdBannerAdmin from './ThirdBannerAdmin';
@@ -16,6 +17,7 @@ import { cmsService } from '../../../api/cmsService';
 
 const TABS = [
   { id: 'layout', label: '🛠️ Layout Builder' },
+  { id: 'topnav', label: '📢 TopNav' },
   { id: 'navbar', label: '🔗 Navbar' },
   { id: 'hero', label: '🖼️ Hero Banner' },
   { id: 'third', label: '🎨 Third Banner' },
@@ -36,6 +38,7 @@ export default function HomePageCMS({ canCreate, canEdit, canDelete }) {
   const renderTab = () => {
     switch (activeTab) {
       case 'layout': return <HomeLayoutBuilder key={refreshKey} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />;
+      case 'topnav': return <TopNavAdmin key={refreshKey} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} onSaved={() => setActiveTab('layout')} />;
       case 'navbar': return <NavbarAdmin key={refreshKey} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />;
       case 'hero': return <HeroBannerAdmin key={refreshKey} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />;
       case 'third': return <ThirdBannerAdmin key={refreshKey} canCreate={canCreate} canEdit={canEdit} canDelete={canDelete} />;

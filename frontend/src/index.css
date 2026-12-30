@@ -225,3 +225,35 @@ body {
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
   z-index: -1;
 }
+
+@keyframes topnav-marquee {
+  0% {
+    transform: translateX(85vw);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-topnav-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: topnav-marquee 26s linear infinite;
+}
+
+.animate-topnav-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes topnav-fade {
+  0%, 100% {
+    opacity: 0.25;
+  }
+  20%, 80% {
+    opacity: 1;
+  }
+}
+
+.animate-topnav-fade {
+  animation: topnav-fade 8s ease-in-out infinite;
+}
