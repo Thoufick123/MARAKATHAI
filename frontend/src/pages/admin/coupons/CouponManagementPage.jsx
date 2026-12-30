@@ -690,35 +690,46 @@ export default function CouponManagementPage({ canCreate = true, canEdit = true,
 
       {/* View Modal */}
       {viewingCoupon && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-            <div className="p-6 overflow-y-auto">
-              <div className="flex items-center justify-between mb-5">
-                <h3 className="text-xl font-bold text-[#2F241D]">Coupon Details</h3>
-                <button onClick={() => setViewingCoupon(null)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
-                  <X size={18} />
-                </button>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                {[
-                  ['Coupon Code', viewingCoupon.couponCode],
-                  ['Offer Type', viewingCoupon.offerType],
-                  ['Discount Type', viewingCoupon.discountType],
-                  ['Discount', `${viewingCoupon.discountValue}${viewingCoupon.discountType === 'Percentage' ? '%' : ''}`],
-                  ['Applicable Product', viewingCoupon.product?.name || '-'],
-                  ['Applicable Category', viewingCoupon.category?.name || '-'],
-                  ['Validity', `${formatDate(viewingCoupon.startDate)} - ${formatDate(viewingCoupon.endDate)}`],
-                  ['Status', viewingCoupon.status],
-                  ['Visibility', viewingCoupon.visible ? 'Visible' : 'Hidden'],
-                  ['Usage Count', viewingCoupon.usageCount || 0],
-                  ['Created Date', formatDate(viewingCoupon.createdAt)],
-                  ['Description', viewingCoupon.description || '-'],
-                ].map(([label, value]) => (
-                  <div key={label} className="rounded-2xl bg-[#FCF8F2] p-4">
-                    <p className="text-xs uppercase tracking-wider text-gray-500">{label}</p>
-                    <p className="mt-1 font-semibold text-[#2F241D]">{value}</p>
-                  </div>
-                ))}
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setViewingCoupon(null); }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"
+        >
+          <div className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[#E6DFD4] bg-[#F8F4EC] px-6 py-5">
+              <h3 className="text-2xl font-serif font-bold text-[#141225] tracking-tight">Coupon Details</h3>
+              <button onClick={() => setViewingCoupon(null)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
+                <h4 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
+                  <span className="w-6 h-6 flex items-center justify-center text-sm font-semibold text-gray-800">📋</span>
+                  Coupon Information
+                </h4>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {[
+                    ['Coupon Code', viewingCoupon.couponCode],
+                    ['Offer Type', viewingCoupon.offerType],
+                    ['Discount Type', viewingCoupon.discountType],
+                    ['Discount', `${viewingCoupon.discountValue}${viewingCoupon.discountType === 'Percentage' ? '%' : ''}`],
+                    ['Applicable Product', viewingCoupon.product?.name || '-'],
+                    ['Applicable Category', viewingCoupon.category?.name || '-'],
+                    ['Validity', `${formatDate(viewingCoupon.startDate)} - ${formatDate(viewingCoupon.endDate)}`],
+                    ['Status', viewingCoupon.status],
+                    ['Visibility', viewingCoupon.visible ? 'Visible' : 'Hidden'],
+                    ['Usage Count', viewingCoupon.usageCount || 0],
+                    ['Created Date', formatDate(viewingCoupon.createdAt)],
+                    ['Description', viewingCoupon.description || '-'],
+                  ].map(([label, value]) => (
+                    <div key={label}>
+                      <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">{label}</label>
+                      <div className="w-full px-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl bg-gray-50 text-gray-700 break-words">
+                        {value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

@@ -243,14 +243,16 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#FAF4EF] text-[#8B5E3C] text-[14px] uppercase tracking-widest text-center">
-                  <th className="py-4 px-2 font-bold border-b border-[#E6DFD4] w-10 text-center">
-                    <input
-                      type="checkbox"
-                      checked={allChecked}
-                      onChange={toggleAll}
-                      className="w-4 h-4 rounded border-[#C4B9B0] accent-[#8B5E3C] cursor-pointer mx-auto block"
-                    />
-                  </th>
+                  {(canEdit || canDelete) && (
+                    <th className="py-4 px-2 font-bold border-b border-[#E6DFD4] w-10 text-center">
+                      <input
+                        type="checkbox"
+                        checked={allChecked}
+                        onChange={toggleAll}
+                        className="w-4 h-4 rounded border-[#C4B9B0] accent-[#8B5E3C] cursor-pointer mx-auto block"
+                      />
+                    </th>
+                  )}
                   <th className="py-4 px-2 font-bold border-b border-[#E6DFD4] whitespace-nowrap text-center">Order ID</th>
                   <th className="py-4 px-2 font-bold border-b border-[#E6DFD4] whitespace-nowrap text-center">Date</th>
                   <th className="py-4 px-2 font-bold border-b border-[#E6DFD4] whitespace-nowrap text-center">Selected Product</th>
@@ -265,14 +267,16 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
                     key={order._id}
                     className="bg-white transition-colors"
                   >
-                    <td className="text-[16px] p-4 border-b border-[#E6DFD4] text-left">
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(order._id)}
-                        onChange={() => toggleOne(order._id)}
-                        className="w-4 h-4 rounded border-[#C4B9B0] accent-[#8B5E3C] cursor-pointer"
-                      />
-                    </td>
+                    {(canEdit || canDelete) && (
+                      <td className="text-[16px] p-4 border-b border-[#E6DFD4] text-left">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(order._id)}
+                          onChange={() => toggleOne(order._id)}
+                          className="w-4 h-4 rounded border-[#C4B9B0] accent-[#8B5E3C] cursor-pointer"
+                        />
+                      </td>
+                    )}
                     <td className="text-[16px] p-4 border-b border-[#E6DFD4] text-center">
                       <p className="text-[16px] font-bold text-[#141225]">
                         {order.displayId}
@@ -421,11 +425,14 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
 
       {/* ── View Modal ────────────────────────────────────────────────── */}
       {isViewModalOpen && viewingOrder && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl border border-[#E9DED3] overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-5 border-b border-[#E9DED3] flex justify-between items-center bg-[#FAF8F5]">
-              <h2 className="font-bold text-[#141225] text-lg">Bulk Order Details</h2>
-              <button onClick={() => setIsViewModalOpen(false)} className="text-red-500 hover:text-red-600 transition-colors">
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setIsViewModalOpen(false); }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 animate-fade-in"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-6 py-5 border-b border-[#E6DFD4] flex justify-between items-center bg-[#F8F4EC]">
+              <h2 className="font-serif font-bold text-[#141225] text-2xl tracking-tight">Bulk Order Details</h2>
+              <button onClick={() => setIsViewModalOpen(false)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -527,15 +534,6 @@ export default function BulkOrdersAdminPage({ canEdit = true, canDelete = true }
                   </div>
                 </div>
               )}
-            </div>
-
-            <div className="p-5 border-t border-[#E9DED3] bg-[#FAF8F5] flex justify-end">
-              <button
-                onClick={() => setIsViewModalOpen(false)}
-                className="admin-btn"
-              >
-                Close Details
-              </button>
             </div>
           </div>
         </div>

@@ -3,7 +3,7 @@ const Product = require('../models/Product');
 
 exports.createRule = async (req, res) => {
     try {
-        const { name, percentage } = req.body;
+        const { name, percentage, hsnNo, isActive } = req.body;
         
         if (!name || percentage === undefined) {
             return res.status(400).json({ success: false, message: 'Name and percentage are required' });
@@ -17,6 +17,8 @@ exports.createRule = async (req, res) => {
         const rule = new GSTRule({
             name,
             percentage,
+            hsnNo: hsnNo || '',
+            isActive: isActive !== undefined ? isActive : true,
             createdBy: req.user ? req.user._id : undefined
         });
 
@@ -50,11 +52,11 @@ exports.getRuleById = async (req, res) => {
 
 exports.updateRule = async (req, res) => {
     try {
-        const { name, percentage, isActive } = req.body;
+        const { name, percentage, hsnNo, isActive } = req.body;
         
         const rule = await GSTRule.findByIdAndUpdate(
             req.params.id,
-            { name, percentage, isActive },
+            { name, percentage, hsnNo, isActive },
             { new: true, runValidators: true }
         );
 

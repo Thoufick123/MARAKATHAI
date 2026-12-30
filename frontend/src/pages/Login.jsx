@@ -297,12 +297,8 @@ export default function Login({ onAuthSuccess, onNavigate }) {
         </div>
 
         {/* Footer Area inside Card */}
-        <div className="mt-8 pt-6 border-t border-[#F3EFEA] flex justify-between items-center">
+        <div className="mt-8 pt-6 border-t border-[#F3EFEA] flex justify-center items-center">
           <span className="text-[12px] text-[#A39992]">© 2026 Marakathai. All rights reserved.</span>
-          <div className="flex items-center gap-1.5 text-[12px] text-[#A39992]">
-            <Lock className="w-3.5 h-3.5" />
-            <span>Secure Login</span>
-          </div>
         </div>
 
       </div>

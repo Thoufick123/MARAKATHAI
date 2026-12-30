@@ -6,6 +6,7 @@ import { RefreshCw, Eye, SquarePen, Trash2, Plus, X } from 'lucide-react';
 import { gstService } from '../../../api/gstService';
 import BulkActions from '../../../components/admin/BulkActions';
 import ConfirmDialog from '../../../components/admin/ConfirmDialog';
+import Pagination from '../../../components/common/Pagination';
 import toast from 'react-hot-toast';
 
 export default function GSTRulesPage({ canCreate = true, canEdit = true, canDelete = true }) {
@@ -22,12 +23,18 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
     const [formData, setFormData] = useState({
         name: '',
         percentage: '',
+        hsnNo: '',
         isActive: true
     });
 
     const [saving, setSaving] = useState(false);
     const [selectedIds, setSelectedIds] = useState([]);
     const [deleteTarget, setDeleteTarget] = useState(null); // single delete confirm
+    const [page, setPage] = useState(1);
+
+    const perPage = 10;
+    const totalPages = Math.max(1, Math.ceil(rules.length / perPage));
+    const paginatedRules = rules.slice((page - 1) * perPage, page * perPage);
 
     useEffect(() => {
         fetchRules();
@@ -88,13 +95,14 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
             setFormData({
                 name: rule.name,
                 percentage: rule.percentage,
+                hsnNo: rule.hsnNo || '',
                 isActive: rule.isActive
             });
             setEditMode(!isView);
             setViewMode(isView);
         } else {
             setSelectedRule(null);
-            setFormData({ name: '', percentage: '', isActive: true });
+            setFormData({ name: '', percentage: '', hsnNo: '', isActive: true });
             setEditMode(false);
             setViewMode(false);
         }
@@ -116,7 +124,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
     const handleCloseForm = () => {
         navigate('/admin/catalog/gst-rules');
         setIsFormOpen(false);
-        setFormData({ name: '', percentage: '', isActive: true });
+        setFormData({ name: '', percentage: '', hsnNo: '', isActive: true });
         setSelectedRule(null);
         setEditMode(false);
         setViewMode(false);
@@ -207,6 +215,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                         return gstService.updateRule(id, {
                             name: rule.name,
                             percentage: rule.percentage,
+                            hsnNo: rule.hsnNo || '',
                             isActive
                         });
                     }
@@ -268,14 +277,21 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                     <th className="px-6 py-3.5 w-10">
                                         <input
                                             type="checkbox"
-                                            checked={rules.length > 0 && selectedIds.length === rules.length}
-                                            onChange={e => handleSelectAll(e.target.checked)}
+                                            checked={paginatedRules.length > 0 && selectedIds.length === paginatedRules.length}
+                                            onChange={e => {
+                                                if (e.target.checked) {
+                                                    setSelectedIds(paginatedRules.map(r => r._id));
+                                                } else {
+                                                    setSelectedIds([]);
+                                                }
+                                            }}
                                             className="w-4 h-4 accent-[#8B5E3C] rounded cursor-pointer"
                                         />
                                     </th>
                                 )}
                                 <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap text-left">GST Name</th>
                                 <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap text-left">Percentage</th>
+                                <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap text-left">HSN No</th>
                                 <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap text-left">Status</th>
                                 <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap text-center">Actions</th>
                             </tr>
@@ -283,7 +299,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                         <tbody>
                             {loading ? (
                                 <tr>
-                                    <td colSpan="5" className="px-6 py-4 text-center text-gray-400 text-[16px]">
+                                    <td colSpan="6" className="px-6 py-4 text-center text-gray-400 text-[16px]">
                                         <div className="flex items-center justify-center gap-2">
                                             <div className="w-4 h-4 border-2 border-[#8B5E3C] border-t-transparent rounded-full animate-spin" />
                                             Loading rules...
@@ -292,7 +308,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                 </tr>
                             ) : rules.length === 0 ? (
                                 <tr>
-                                    <td colSpan="5" className="px-6 py-4 text-center text-gray-400 text-[16px]">
+                                    <td colSpan="6" className="px-6 py-4 text-center text-gray-400 text-[16px]">
                                         <div className="flex flex-col items-center gap-3">
                                             <div className="w-12 h-12 bg-[#F8F4EC] rounded-full flex items-center justify-center text-2xl">📋</div>
                                             <p className="font-medium">No GST rules found. Create your first rule above.</p>
@@ -300,7 +316,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                     </td>
                                 </tr>
                             ) : (
-                                rules.map((rule, idx) => (
+                                paginatedRules.map((rule, idx) => (
                                     <tr key={rule._id} className={`border-b border-[#F0EAE2] transition-colors hover:bg-[#FDF9F5] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'}`}>
                                         {(canEdit || canDelete) && (
                                             <td className="px-6 py-4 whitespace-nowrap text-[16px]">
@@ -314,6 +330,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                         )}
                                         <td className="px-6 py-4 whitespace-nowrap font-bold text-[16px] text-gray-800">{rule.name}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-[16px] font-semibold text-black-600">{rule.percentage}%</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-[16px] text-gray-700">{rule.hsnNo || '-'}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-[16px]">
                                             <StatusBadge status={rule.isActive ? 'Active' : 'Inactive'} />
                                         </td>
@@ -352,16 +369,31 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                         </tbody>
                     </table>
                 </div>
+
+                {/* Pagination */}
+                <div className="px-5 py-6 border-t border-[#E6DFD4] flex justify-center bg-white">
+                    <Pagination
+                        currentPage={page}
+                        totalPages={totalPages}
+                        onPageChange={setPage}
+                    />
+                </div>
             </div>
 
-            {/* GST Rule Add/Edit Drawer */}
+            {/* GST Rule View Popup / Add-Edit Drawer */}
             {isFormOpen && (
-                <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fade-in">
-                    <div className="w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-slide-left">
-                        {/* Drawer Header */}
-                        <div className="flex items-center justify-between px-8 py-8 border-b border-[#E6DFD4] bg-[#F8F4EC]">
+                <div
+                    onClick={(e) => { if (viewMode && e.target === e.currentTarget) handleCloseForm(); }}
+                    className={`fixed inset-0 z-50 flex bg-black/40 backdrop-blur-xs animate-fade-in ${viewMode ? 'items-center justify-center p-4' : 'justify-end'}`}
+                >
+                    <div className={viewMode
+                        ? 'w-full max-w-lg bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden'
+                        : 'w-full max-w-2xl bg-white h-full shadow-2xl flex flex-col animate-slide-left'
+                    }>
+                        {/* Header */}
+                        <div className={`flex items-center justify-between border-b border-[#E6DFD4] bg-[#F8F4EC] ${viewMode ? 'px-6 py-5' : 'px-8 py-8'}`}>
                             <div>
-                                <h2 className="text-3xl font-serif font-bold text-[#141225] tracking-tight">
+                                <h2 className={`${viewMode ? 'text-2xl' : 'text-3xl'} font-serif font-bold text-[#141225] tracking-tight`}>
                                     {viewMode ? 'View GST Rule' : editMode ? 'Edit GST Rule' : 'New GST Rule'}
                                 </h2>
                             </div>
@@ -370,7 +402,7 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                             </button>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-8 space-y-8">
+                        <form onSubmit={handleSubmit} className={`flex-1 overflow-y-auto ${viewMode ? 'p-6 space-y-6' : 'p-8 space-y-8'}`}>
                             <div className="bg-[#FAFAFA] border border-[#F0EAE2] rounded-2xl p-6 space-y-5">
                                 <h3 className="text-[17px] font-serif font-bold text-[#3E2723] flex items-center gap-2">
                                     <span className="w-6 h-6 #E6DFD4] flex items-center justify-center text-sm font-semibold text-gray-800">📋</span>
@@ -409,6 +441,20 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                     </div>
                                 </div>
 
+                                <div>
+                                    <label className="block text-[15px] font-serif font-bold text-[#3E2723] mb-1.5">
+                                        HSN No
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. 6109"
+                                        className={inputCls + (viewMode ? ' bg-gray-50' : ' bg-white')}
+                                        value={formData.hsnNo}
+                                        onChange={(e) => setFormData({ ...formData, hsnNo: e.target.value })}
+                                        disabled={viewMode}
+                                    />
+                                </div>
+
                                 {!viewMode && (
                                     <div className="flex items-center gap-3 pt-2">
                                         <input
@@ -425,15 +471,15 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-center gap-4 pt-6 pb-2">
-                                <button
-                                    type="button"
-                                    onClick={handleCloseForm}
-                                    className="admin-cancel-btn"
-                                >
-                                    {viewMode ? 'CLOSE' : 'CANCEL'}
-                                </button>
-                                {!viewMode && (
+                            {!viewMode && (
+                                <div className="flex items-center justify-center gap-4 pt-6 pb-2">
+                                    <button
+                                        type="button"
+                                        onClick={handleCloseForm}
+                                        className="admin-cancel-btn"
+                                    >
+                                        CANCEL
+                                    </button>
                                     <button
                                         type="submit"
                                         disabled={saving}
@@ -441,8 +487,8 @@ export default function GSTRulesPage({ canCreate = true, canEdit = true, canDele
                                     >
                                         {saving ? 'SAVING...' : 'SAVE RULE'}
                                     </button>
-                                )}
-                            </div>
+                                </div>
+                            )}
                         </form>
                     </div>
                 </div>

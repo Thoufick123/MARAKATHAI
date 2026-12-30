@@ -1,6 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, SquarePen, Trash2, Eye } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Plus, SquarePen, Trash2, Eye, RefreshCw } from 'lucide-react';
 import ViewRecordModal from '../../components/admin/ViewRecordModal';
+import { StatusBadge } from '../../components/admin/CommonComponents';
+import BulkActions from '../../components/admin/BulkActions';
+import ConfirmDialog from '../../components/admin/ConfirmDialog';
+import Pagination from '../../components/common/Pagination';
+import toast from 'react-hot-toast';
 import { staffAPI } from '../../api/staffService';
 import { roleAPI } from '../../api/roleService';
 import { ADMIN_MODULES } from '../../config/adminModules';
@@ -150,6 +155,11 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
   const [creatingRole, setCreatingRole] = useState(false);
   const [roleCreated, setRoleCreated] = useState('');
   const [roleError, setRoleError] = useState('');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const autoOpenedRoleForStaffRef = useRef(null);
 
   const fetchRoles = useCallback(async () => {
     setLoadingRoles(true);
@@ -176,6 +186,23 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
     fetchStaffList();
     fetchRoles();
   }, [fetchStaffList, fetchRoles]);
+
+  useEffect(() => {
+    if (!targetStaff || roles.length === 0) return;
+    if (autoOpenedRoleForStaffRef.current === targetStaff._id) return;
+
+    const targetRoleName = (targetStaff.role || '').trim().toLowerCase();
+    const matchedRole = roles.find(r => (r.name || '').trim().toLowerCase() === targetRoleName);
+    if (matchedRole) {
+      autoOpenedRoleForStaffRef.current = targetStaff._id;
+      setEditingRole(matchedRole);
+      setRoleName(matchedRole.name || '');
+      setRolePerms(permsToMap(matchedRole.permissions || [], permissionModules));
+      setRoleError('');
+      setRoleCreated('');
+      setShowRoleForm(true);
+    }
+  }, [targetStaff, roles, permissionModules]);
 
   // Fetch permission modules from backend (if available)
   useEffect(() => {
@@ -343,29 +370,117 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
     }
   };
 
+  const handleRefresh = () => {
+    setSearch('');
+    setPage(1);
+    setSelectedIds([]);
+    fetchRoles();
+  };
+
+  const confirmDeleteRole = async () => {
+    if (!deleteTarget) return;
+    setRoleError('');
+    setRoleCreated('');
+    try {
+      await roleAPI.delete(deleteTarget._id);
+      setRoles(prev => prev.filter(r => r._id !== deleteTarget._id));
+      setSelectedIds(prev => prev.filter(id => id !== deleteTarget._id));
+      toast.success(`Role "${deleteTarget.name}" deleted`);
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(err.message || 'Failed to delete role');
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    try {
+      await Promise.all(selectedIds.map(id => roleAPI.delete(id)));
+      setRoles(prev => prev.filter(r => !selectedIds.includes(r._id)));
+      setSelectedIds([]);
+      toast.success('Selected roles deleted');
+    } catch (err) {
+      toast.error(err.message || 'Failed to delete some roles');
+      fetchRoles();
+    }
+  };
+
+  const handleToggleStatus = async (role) => {
+    const nextStatus = role.isActive === false;
+    try {
+      const updated = await roleAPI.update(role._id, { name: role.name, isActive: nextStatus });
+      setRoles(prev => prev.map(r => r._id === role._id ? { ...r, isActive: updated?.isActive ?? nextStatus } : r));
+      toast.success(`Role "${role.name}" set to ${nextStatus ? 'Active' : 'Inactive'}`);
+    } catch (err) {
+      toast.error(err.message || 'Failed to update role status');
+    }
+  };
+
+  const handleBulkStatusChange = async (isActive) => {
+    try {
+      await Promise.all(
+        selectedIds.map(id => {
+          const role = roles.find(r => r._id === id);
+          if (!role) return Promise.resolve();
+          return roleAPI.update(id, { name: role.name, isActive });
+        })
+      );
+      setRoles(prev => prev.map(r => selectedIds.includes(r._id) ? { ...r, isActive } : r));
+      setSelectedIds([]);
+      toast.success(`Selected roles set to ${isActive ? 'Active' : 'Inactive'}`);
+    } catch (err) {
+      toast.error(err.message || 'Failed to update some roles');
+      fetchRoles();
+    }
+  };
+
+  const filteredRoles = roles.filter(role =>
+    !search.trim() || (role.name || '').toLowerCase().includes(search.trim().toLowerCase())
+  );
+  const perPage = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredRoles.length / perPage));
+  const paginatedRoles = filteredRoles.slice((page - 1) * perPage, page * perPage);
+
+  const handleSelectAll = (checked) => {
+    if (checked) {
+      setSelectedIds(paginatedRoles.map(r => r._id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelectRow = (id, checked) => {
+    if (checked) {
+      setSelectedIds(prev => [...prev, id]);
+    } else {
+      setSelectedIds(prev => prev.filter(item => item !== id));
+    }
+  };
+
   return (
-    <div className="flex-1 overflow-y-auto p-8">
+    <div className="flex-1 overflow-y-auto p-8 space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
         <div>
           <p className="text-[13px] md:text-sm font-serif text-white mb-1">
             Dashboard &rsaquo; Staff Management &rsaquo; <span className="font-semibold text-[#8B5E3C]">Role Assign</span>
           </p>
           <h1 className="text-4xl md:text-[42px] font-serif font-bold text-[#141225] leading-tight tracking-tight">Role Assign &amp; Permissions</h1>
         </div>
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-3">
           {showRoleForm ? (
             <button onClick={() => { setShowRoleForm(false); setEditingRole(null); setRoleError(''); }} className="admin-secondary-btn">
               ← Back to Roles
             </button>
           ) : (
-            <button onClick={openAddRoleForm} className="admin-btn">
-              <Plus size={16} /> Add Role
-            </button>
+            <>
+              <button onClick={handleRefresh} className="admin-secondary-btn">
+                <RefreshCw size={16} /> Refresh
+              </button>
+              <button onClick={openAddRoleForm} className="admin-btn shadow-sm">
+                <Plus size={16} /> Add Role
+              </button>
+            </>
           )}
-          <button onClick={onBack} className="admin-secondary-btn">
-            ← Back to List
-          </button>
         </div>
       </div>
 
@@ -429,75 +544,114 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
         </div>
       ) : (
         <>
-          {/* ── Role List Card ── */}
-          <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-gray-800 text-base">Role List</h2>
-              <span className="text-xs font-semibold text-[#8B5E3C] bg-[#F8F4EC] px-3 py-1 rounded-full">
-                {roles.length} {roles.length === 1 ? 'Role' : 'Roles'}
-              </span>
+          {/* Filter Panel */}
+          <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-4 flex flex-wrap gap-3 items-center">
+            <div className="relative flex-1 min-w-[180px]">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              <input
+                type="text"
+                placeholder="Search roles..."
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                className="w-full pl-9 pr-4 py-2.5 text-sm border border-[#E6DFD4] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B5E3C]/30"
+              />
             </div>
+          </div>
 
-            {roleCreated && (
-              <p className="flex items-center gap-1.5 text-sm text-green-600 font-semibold mb-3">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-                {roleCreated}
-              </p>
-            )}
-            {roleError && <p className="p-1.5 text-red-500 text-sm font-medium mb-3">{roleError}</p>}
+          <BulkActions
+            selectedIds={selectedIds}
+            onBulkDelete={handleBulkDelete}
+            onBulkStatusChange={handleBulkStatusChange}
+            onClear={() => setSelectedIds([])}
+          />
 
+          {/* Data Table */}
+          <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm border border-[#E6DFD4] rounded-xl overflow-hidden">
-                <thead className="bg-[#F8F4EC] border-b border-[#E6DFD4]">
+              <table className="w-full text-sm">
+                <thead className="sticky top-0 bg-[#F8F4EC] border-b border-[#E6DFD4]">
                   <tr>
-                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-left">Role Name</th>
-                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-center">Modules Enabled</th>
-                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-center">Created Date</th>
-                    <th className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] text-center">Actions</th>
+                    <th className="px-6 py-3.5 w-10 text-center">
+                      <input
+                        type="checkbox"
+                        checked={paginatedRoles.length > 0 && selectedIds.length === paginatedRoles.length}
+                        onChange={e => handleSelectAll(e.target.checked)}
+                        className="w-4 h-4 accent-[#8B5E3C] rounded cursor-pointer mx-auto block"
+                      />
+                    </th>
+                    {['Role Name', 'Modules Enabled', 'Status', 'Created Date', 'Actions'].map(h => (
+                      <th key={h} className="px-6 py-3.5 text-[14px] font-bold uppercase tracking-widest text-[#8B5E3C] whitespace-nowrap text-center">{h}</th>
+                    ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F0EAE2]">
+                <tbody className="bg-white divide-y divide-[#E9DED3]">
                   {loadingRoles ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-400">Loading roles...</td></tr>
-                  ) : roles.length === 0 ? (
-                    <tr><td colSpan={4} className="px-6 py-8 text-center text-gray-400">No roles created yet. Click "+ Add Role" above to create one.</td></tr>
+                    <tr><td colSpan={6} className="px-6 py-4 text-center text-gray-400 text-[16px]">
+                      <div className="flex items-center justify-center gap-2">
+                        <div className="w-4 h-4 border-2 border-[#8B5E3C] border-t-transparent rounded-full animate-spin" />
+                        Loading roles...
+                      </div>
+                    </td></tr>
+                  ) : paginatedRoles.length === 0 ? (
+                    <tr><td colSpan={6} className="px-6 py-4 text-center text-gray-400 text-[16px]">
+                      <div className="flex flex-col items-center gap-3">
+                        <div className="w-12 h-12 bg-[#F8F4EC] rounded-full flex items-center justify-center text-2xl">🛡️</div>
+                        <p className="font-medium">No roles matched criteria.</p>
+                      </div>
+                    </td></tr>
                   ) : (
-                    roles.map((role, idx) => {
+                    paginatedRoles.map((role, idx) => {
                       const enabledCount = (role.permissions || []).filter(p => p.view || p.create || p.edit || p.delete).length;
                       return (
-                        <tr key={role._id} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'}>
-                          <td className="px-6 py-4 font-bold text-[15px] text-gray-800">{role.name}</td>
-                          <td className="px-6 py-4 text-center">
-                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#F8F4EC] text-[#8B5E3C]">
+                        <tr
+                          key={role._id}
+                          className={`border-b border-[#F0EAE2] transition-colors hover:bg-[#FDF9F5] ${idx % 2 === 0 ? 'bg-white' : 'bg-[#FAFAFA]'}`}
+                        >
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.includes(role._id)}
+                              onChange={(e) => handleSelectRow(role._id, e.target.checked)}
+                              className="w-4 h-4 accent-[#8B5E3C] rounded cursor-pointer mx-auto block"
+                            />
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap font-bold text-[16px] text-gray-800 text-center">{role.name}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-[#F8F4EC] text-[#8B5E3C]">
                               {enabledCount} {enabledCount === 1 ? 'Module' : 'Modules'}
                             </span>
                           </td>
-                          <td className="px-6 py-4 text-center text-gray-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
+                            <button type="button" onClick={() => handleToggleStatus(role)} title="Click to toggle">
+                              <StatusBadge status={role.isActive !== false ? 'Active' : 'Inactive'} size={16} />
+                            </button>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-[16px] font-semibold text-[#8B5E3C] text-center">
                             {role.createdAt ? new Date(role.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'}
                           </td>
-                          <td className="px-6 py-4 text-center">
-                            <div className="flex items-center justify-center gap-3">
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-[16px]">
+                            <div className="flex gap-2 justify-center">
                               <button
                                 type="button"
                                 onClick={() => setViewingRole(role)}
-                                className="text-emerald-600 hover:text-emerald-700 transition-colors p-1"
-                                title="View Role"
+                                className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors"
+                                title="View"
                               >
                                 <Eye size={16} />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openEditRoleForm(role)}
-                                className="text-blue-600 hover:text-blue-700 transition-colors p-1"
-                                title="Edit Role"
+                                className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
+                                title="Edit"
                               >
                                 <SquarePen size={16} />
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleDeleteRole(role)}
-                                className="text-red-500 hover:text-red-700 transition-colors p-1"
-                                title="Delete Role"
+                                onClick={() => setDeleteTarget(role)}
+                                className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                                title="Delete"
                               >
                                 <Trash2 size={16} />
                               </button>
@@ -510,10 +664,19 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
                 </tbody>
               </table>
             </div>
+
+            {/* Paging */}
+            <div className="px-5 py-6 border-t border-[#E6DFD4] flex justify-center bg-white">
+              <Pagination
+                currentPage={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
+            </div>
           </div>
 
           {/* ── Assign Staff Permissions Card ── */}
-          <div className="bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
+          <div className="hidden bg-white rounded-2xl border border-[#E6DFD4] shadow-sm p-6 mb-6">
             <h2 className="font-bold text-gray-800 text-base mb-5 flex items-center gap-2">
               <span className="w-7 h-7 flex items-center justify-center text-sm font-bold text-gray-800">👤</span>
               Assign Staff Permissions
@@ -593,6 +756,16 @@ export default function RoleAssignPage({ onBack, targetStaff, currentUserPermiss
           { label: 'Enabled Modules', value: (viewingRole.permissions || []).filter(p => p.view || p.create || p.edit || p.delete).map(p => p.module) },
           { label: 'Created At', value: viewingRole.createdAt ? new Date(viewingRole.createdAt).toLocaleString('en-IN') : '' },
         ] : []}
+      />
+      <ConfirmDialog
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDeleteRole}
+        title="Delete Role"
+        message={deleteTarget ? `Are you sure you want to delete role "${deleteTarget.name}"? This action cannot be undone.` : ''}
+        confirmText="DELETE"
+        cancelText="CANCEL"
+        variant="danger"
       />
     </div>
   );

@@ -18,7 +18,7 @@ const getRoles = async (req, res) => {
 // @access  Private/Admin
 const createRole = async (req, res) => {
   try {
-    const { name, permissions } = req.body;
+    const { name, permissions, isActive } = req.body;
     if (!name) {
       return res.status(400).json({ message: 'Role name is required' });
     }
@@ -28,7 +28,11 @@ const createRole = async (req, res) => {
       return res.status(400).json({ message: 'Role already exists' });
     }
 
-    const role = await Role.create({ name, permissions: permissions || [] });
+    const role = await Role.create({
+      name,
+      permissions: permissions || [],
+      isActive: isActive !== undefined ? isActive : true
+    });
 
     // Apply the new role's permissions to all staff members who already have this role name
     if (permissions && permissions.length > 0) {
@@ -49,8 +53,8 @@ const createRole = async (req, res) => {
 // @access  Private/Admin
 const updateRole = async (req, res) => {
   try {
-    const { name, permissions } = req.body;
-    if (!name || !String(name).trim()) {
+    const { name, permissions, isActive } = req.body;
+    if ((!name || !String(name).trim()) && typeof isActive !== 'boolean') {
       return res.status(400).json({ message: 'Role name is required' });
     }
 
@@ -59,16 +63,21 @@ const updateRole = async (req, res) => {
       return res.status(404).json({ message: 'Role not found' });
     }
 
-    const trimmedName = String(name).trim();
-    const duplicate = await Role.findOne({ name: trimmedName, _id: { $ne: req.params.id } });
-    if (duplicate) {
-      return res.status(400).json({ message: 'Role already exists' });
+    const previousName = role.name;
+    const trimmedName = name && String(name).trim() ? String(name).trim() : role.name;
+    if (trimmedName !== role.name) {
+      const duplicate = await Role.findOne({ name: trimmedName, _id: { $ne: req.params.id } });
+      if (duplicate) {
+        return res.status(400).json({ message: 'Role already exists' });
+      }
     }
 
-    const previousName = role.name;
     role.name = trimmedName;
     if (Array.isArray(permissions)) {
       role.permissions = permissions;
+    }
+    if (typeof isActive === 'boolean') {
+      role.isActive = isActive;
     }
     await role.save();
 

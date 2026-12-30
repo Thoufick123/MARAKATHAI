@@ -12,6 +12,11 @@ const gstRuleSchema = new mongoose.Schema({
         required: true,
         min: 0
     },
+    hsnNo: {
+        type: String,
+        trim: true,
+        default: ''
+    },
     isActive: {
         type: Boolean,
         default: true

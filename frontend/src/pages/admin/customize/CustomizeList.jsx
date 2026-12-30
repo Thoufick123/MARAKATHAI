@@ -336,14 +336,17 @@ export default function CustomizeList({ canCreate, canEdit, canDelete }) {
 
       {/* View Modal */}
       {selectedRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
-            <div className="flex justify-between items-center p-6 border-b border-[#E6DFD4] bg-[#FDFBF7]">
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setSelectedRequest(null); }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fade-in"
+        >
+          <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="flex justify-between items-center px-6 py-5 border-b border-[#E6DFD4] bg-[#F8F4EC]">
               <div>
-                <h3 className="text-xl font-bold text-[#4A3326]">Request Details</h3>
+                <h3 className="text-2xl font-serif font-bold text-[#141225] tracking-tight">Request Details</h3>
                 <p className="text-sm text-gray-500 mt-1">Submitted on {new Date(selectedRequest.createdAt).toLocaleString()}</p>
               </div>
-              <button onClick={() => setSelectedRequest(null)} className="text-red-500 hover:text-red-600 transition-colors">
+              <button onClick={() => setSelectedRequest(null)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>

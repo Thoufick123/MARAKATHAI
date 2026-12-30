@@ -2,7 +2,7 @@ import api from './apiClient';
 
 export const gstService = {
   getRules: async () => {
-    const response = await api.get('/v2/gst');
+    const response = await api.get('/v2/gst', { cache: false });
     return response.data;
   },
 

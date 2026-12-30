@@ -197,8 +197,8 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
     return !!perm?.[action];
   };
 
-  // canAccessCatalog: show catalog/products section if staff has either 'catalog' or 'products' permission
-  const canAccessCatalog = canView('catalog') || canView('products');
+  const canAccessCatalog = canView('catalog');
+  const canAccessProducts = canView('products');
   const canAccessDashboard = canView('dashboard');
   const canAccessStaff = canView('staff_management');
 
@@ -457,6 +457,7 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
     if (isAdmin || userPermissions !== null) {
       if (currentTab === 'dashboard' && !canAccessDashboard) {
         if (canView('catalog')) openAdminTab('v2-categories');
+        else if (canView('products')) openAdminTab('v2-products');
         else if (canView('orders')) openAdminTab('orders');
         else if (canView('fees')) openAdminTab('fees');
         else if (canView('staff_management')) openAdminTab('staff');
@@ -888,7 +889,7 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
             )}
 
             {/* Products */}
-            {canAccessCatalog && (
+            {(isAdmin || canAccessProducts) && (
               <div className="pt-2 border-t border-[#E6DFD4]/50 first:border-t-0 first:pt-0 mt-2 first:mt-0">
                 <button
                   onClick={() => {
@@ -916,7 +917,7 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
                       Product List
                     </button>
-                    {(isAdmin || hasPermission('products', 'create') || hasPermission('catalog', 'create')) && (
+                    {(isAdmin || hasPermission('products', 'create')) && (
                       <button
                         onClick={() => openAdminTab('v2-products', { productSubTab: 'add', productMenuOpen: true, path: '/admin/products/add' })}
                         className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-xl transition-colors text-left ${currentTab === 'v2-products' && productSubTab === 'add' ? 'bg-[#8B5E3C]/10 text-[#8B5E3C] font-semibold' : 'text-gray-500 hover:text-[#8B5E3C] hover:bg-[#F8F4EC]'
@@ -2378,7 +2379,7 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
           {canAccessCatalog && currentTab === 'v2-subcategories' && <SubCategoriesPage canCreate={hasPermission('catalog', 'create')} canEdit={hasPermission('catalog', 'edit')} canDelete={hasPermission('catalog', 'delete')} />}
           {canAccessCatalog && currentTab === 'v2-attributes' && <AttributesPage canCreate={hasPermission('catalog', 'create')} canEdit={hasPermission('catalog', 'edit')} canDelete={hasPermission('catalog', 'delete')} />}
           {canAccessCatalog && currentTab === 'v2-gst-rules' && <GSTRulesPage canCreate={hasPermission('catalog', 'create')} canEdit={hasPermission('catalog', 'edit')} canDelete={hasPermission('catalog', 'delete')} />}
-          {canAccessCatalog && currentTab === 'v2-products' && <ProductsPage canCreate={hasPermission('products', 'create') || hasPermission('catalog', 'create')} canEdit={hasPermission('products', 'edit') || hasPermission('catalog', 'edit')} canDelete={hasPermission('products', 'delete') || hasPermission('catalog', 'delete')} isAddMode={productSubTab === 'add'} onCancelAdd={() => openAdminTab('v2-products', { productSubTab: 'list', path: '/admin/products' })} />}
+          {(isAdmin || canAccessProducts) && currentTab === 'v2-products' && <ProductsPage canCreate={hasPermission('products', 'create')} canEdit={hasPermission('products', 'edit')} canDelete={hasPermission('products', 'delete')} isAddMode={productSubTab === 'add'} onCancelAdd={() => openAdminTab('v2-products', { productSubTab: 'list', path: '/admin/products' })} />}
 
           {/* ── STAFF MANAGEMENT ── */}
           {canAccessStaff && currentTab === 'staff' && staffSubTab === 'list' && (
@@ -2513,7 +2514,10 @@ export default function AdminDashboard({ user, onNavigate, onLogout }) {
 
           {/* ── BULK ORDERS MANAGEMENT ── */}
           {(isAdmin || canView('bulk_orders')) && currentTab === 'bulk-orders' && bulkOrderSubTab === 'list' && (
-            <BulkOrdersAdminPage canEdit={isAdmin || hasPermission('bulk_orders', 'edit')} />
+            <BulkOrdersAdminPage
+              canEdit={isAdmin || hasPermission('bulk_orders', 'edit')}
+              canDelete={isAdmin || hasPermission('bulk_orders', 'delete')}
+            />
           )}
           {(isAdmin || canView('bulk_orders')) && currentTab === 'bulk-orders' && bulkOrderSubTab === 'fields' && (
             <BulkOrderFieldsAdminPage

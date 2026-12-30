@@ -537,14 +537,17 @@ export default function GiftAndCardAdminPage({ activeSubTab = 'rules', canCreate
 
       {/* View Order Modal */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-[20px] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="p-6 md:px-8 border-b border-[#E6DFD4] flex justify-between items-center bg-[#F8F4EC]">
-              <h3 className="font-serif font-bold text-[28px] text-[#141225] tracking-tight">
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setSelectedOrder(null); }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs animate-fade-in p-4"
+        >
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="px-6 py-5 border-b border-[#E6DFD4] flex justify-between items-center bg-[#F8F4EC]">
+              <h3 className="font-serif font-bold text-2xl text-[#141225] tracking-tight">
                 Gift Order Details
               </h3>
-              <button onClick={() => setSelectedOrder(null)} className="text-gray-400 hover:text-red-500 transition-colors">
-                <X className="w-6 h-6" />
+              <button onClick={() => setSelectedOrder(null)} className="p-2 text-gray-400 hover:text-red-700 transition-colors">
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6 md:p-8 space-y-6 overflow-y-auto">
